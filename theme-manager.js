@@ -81,12 +81,4 @@
             applyTheme();
         }
     });
-
-    // Auto-load course-modals.js across all course pages
-    if (!document.querySelector('script[src*="course-modals.js"]')) {
-        const modalScript = document.createElement('script');
-        modalScript.src = 'course-modals.js';
-        modalScript.async = true;
-        document.head.appendChild(modalScript);
-    }
 })();
