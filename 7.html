@@ -704,20 +704,20 @@ return Promise.resolve();
 <!-- Sidebar Footer -->
 <div class="relative z-10 p-2.5 border-t border-sky-200/90 bg-white/90 backdrop-blur-md space-y-1.5 mt-auto">
 <div class="grid grid-cols-2 gap-1.5">
-<button type="button" class="relative overflow-hidden py-2 px-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-950 font-bold text-[11px] border border-sky-200/90 flex items-center justify-center gap-1 group transition-all shadow-2xs text-center cursor-pointer" onclick="navigateCoursePage('6.html', event)" title="חזרה לפרק 6: רשתות אלחוטיות וניידות">
+<a href="6.html" class="relative overflow-hidden py-2 px-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-950 font-bold text-[11px] border border-sky-200/90 flex items-center justify-center gap-1 group transition-all shadow-2xs text-center cursor-pointer" title="חזרה לפרק 6: רשתות אלחוטיות וניידות">
 <span class="font-mono text-xs text-sky-500 group-hover:translate-x-0.5 transition-transform">→</span>
 <span>לפרק הקודם</span>
-</button>
-<button type="button" class="relative overflow-hidden py-2 px-2 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-blue-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-[11px] border border-sky-300 flex items-center justify-center gap-1 group transition-all shadow-xs text-center cursor-pointer" onclick="navigateCoursePage('summary.html', event)" title="מעבר לסיכום הקורס ומילון מונחים">
+</a>
+<a href="summary.html" class="relative overflow-hidden py-2 px-2 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-blue-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-[11px] border border-sky-300 flex items-center justify-center gap-1 group transition-all shadow-xs text-center cursor-pointer" title="מעבר לסיכום הקורס ומילון מונחים">
 <div class="absolute inset-0 silver-blue-waves-bg pointer-events-none opacity-25"></div>
 <span class="relative z-10">לסיכום הקורס</span>
 <span class="relative z-10 font-mono text-xs text-sky-200 group-hover:-translate-x-0.5 transition-transform">←</span>
-</button>
+</a>
 </div>
-<button type="button" class="relative overflow-hidden w-full py-2 px-3 rounded-lg bg-gradient-to-r from-sky-100 via-sky-50 to-blue-100 hover:bg-sky-200 text-sky-950 font-black text-xs border border-sky-300 flex items-center justify-center gap-2 transition-all shadow-2xs group cursor-pointer text-center" onclick="navigateCoursePage('index.html', event)" title="פתיחת פורטל הקורס הראשי">
+<a href="index.html" class="relative overflow-hidden w-full py-2 px-3 rounded-lg bg-gradient-to-r from-sky-100 via-sky-50 to-blue-100 hover:bg-sky-200 text-sky-950 font-black text-xs border border-sky-300 flex items-center justify-center gap-2 transition-all shadow-2xs group cursor-pointer text-center" title="פתיחת פורטל הקורס הראשי">
 <span class="text-sm">🏠</span>
 <span>תוכן עניינים ואינדקס הקורס</span>
-</button>
+</a>
 </div>
 </aside>
 <!-- Main Content -->
@@ -1279,7 +1279,7 @@ return Promise.resolve();
 
                 <!-- Sub-Chapter Navigation Footer -->
 <div class="mt-12 pt-6 border-t border-sky-200 flex flex-wrap items-center justify-between gap-4">
-<a href="#course-ch6" onclick="navigateCoursePage('6.html', event)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-950 font-bold text-xs md:text-sm border border-sky-300 shadow-sm hover:shadow-md transition-all group cursor-pointer">
+<a href="6.html" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-950 font-bold text-xs md:text-sm border border-sky-300 shadow-sm hover:shadow-md transition-all group cursor-pointer">
 <svg class="w-4 h-4 text-sky-700 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
 <span>לפרק הקודם: 6. רשתות אלחוטיות וניידות</span>
 </a>
@@ -4199,10 +4199,10 @@ $$P = C^d \bmod n = 14^{27} \bmod 55 = 9$$
 <svg class="w-4 h-4 text-sky-700 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
 <span>לחלק הקודם: 7.6 מתקפות DDoS ו-uRPF</span>
 </button>
-<button type="button" onclick="navigateCoursePage('summary.html', event)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 via-sky-600 to-blue-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-xs md:text-sm shadow-md hover:shadow-lg transition-all group cursor-pointer">
+<a href="summary.html" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 via-sky-600 to-blue-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-xs md:text-sm shadow-md hover:shadow-lg transition-all group cursor-pointer">
 <span>מעבר לסיכום הקורס ומילון המונחים (summary.html)</span>
 <svg class="w-4 h-4 text-white transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-</button>
+</a>
 </div>
 </div>
 </section>
@@ -7921,13 +7921,7 @@ function toggleStudyMode() {
 // toggleTheme handled by theme-manager.js
 function navigateCoursePage(targetFile, event) {
 if (event) event.preventDefault();
-try {
-if (window.location.protocol === 'file:' || (window.location.hostname && !window.location.hostname.includes('sandbox'))) {
 window.location.href = targetFile;
-return;
-}
-} catch (e) {}
-showTab('tab-exercises');
 }
 document.addEventListener('DOMContentLoaded', () => {
 try {

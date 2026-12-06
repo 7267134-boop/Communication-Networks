@@ -1147,28 +1147,28 @@
         <!-- Sidebar Footer: Course Chapter Navigation & Main Index -->
         <div class="relative z-10 p-2.5 border-t border-sky-200/90 bg-white/90 backdrop-blur-md space-y-1.5 mt-auto">
             <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="navigateToLocalFile('2.html', false)"
+                <a href="2.html"
                     class="relative overflow-hidden py-2 px-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-950 font-bold text-[11px] border border-sky-200/90 flex items-center justify-center gap-1 group transition-all shadow-2xs text-center cursor-pointer"
                     title="חזרה לפרק 2: שכבת הערוץ">
                     <span
                         class="font-mono text-xs text-sky-500 group-hover:translate-x-0.5 transition-transform">→</span>
                     <span>לפרק הקודם</span>
-                </button>
-                <button type="button" onclick="navigateToLocalFile('4.html', false)"
+                </a>
+                <a href="4.html"
                     class="relative overflow-hidden py-2 px-2 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-blue-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-[11px] border border-sky-300 flex items-center justify-center gap-1 group transition-all shadow-xs text-center cursor-pointer"
                     title="מעבר לפרק 4: שכבת התובלה">
                     <div class="absolute inset-0 silver-blue-waves-bg pointer-events-none opacity-25"></div>
                     <span class="relative z-10">לפרק הבא</span>
                     <span
                         class="relative z-10 font-mono text-xs text-sky-200 group-hover:-translate-x-0.5 transition-transform">←</span>
-                </button>
+                </a>
             </div>
-            <button type="button" onclick="navigateToLocalFile('index.html', false)"
+            <a href="index.html"
                 class="relative overflow-hidden w-full py-2 px-3 rounded-lg bg-gradient-to-r from-sky-100 via-sky-50 to-blue-100 hover:bg-sky-200 text-sky-950 font-black text-xs border border-sky-300 flex items-center justify-center gap-2 transition-all shadow-2xs group cursor-pointer text-center"
                 title="פתיחת פורטל הקורס הראשי">
                 <span class="text-sm">🏠</span>
                 <span>תוכן עניינים ואינדקס הקורס</span>
-            </button>
+            </a>
         </div>
     </aside>
     <!-- Main Content Area -->
@@ -6646,7 +6646,7 @@
                             </svg>
                             <span>לחלק הקודם: 3.7 ניתוב BGP</span>
                         </button>
-                        <button type="button" onclick="navigateToLocalFile(\'4.html\', false)"
+                        <a href="4.html"
                             class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 via-blue-700 to-indigo-700 hover:from-sky-700 hover:to-indigo-800 text-white font-bold text-xs md:text-sm shadow-md hover:shadow-lg transition-all group cursor-pointer">
                             <span>מעבר לפרק 4: שכבת התובלה (4.html)</span>
                             <svg class="w-4 h-4 text-white transition-transform group-hover:-translate-x-1" fill="none"
@@ -6654,7 +6654,7 @@
                                 <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"
                                     stroke-width="2"></path>
                             </svg>
-                        </button>
+                        </a>
                     </div>
                 </div>
                 <div class="basic-mode-view space-y-5">
@@ -6792,9 +6792,8 @@
                     <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-slate-300 flex items-center justify-between gap-3">
                         <button type="button" class="basic-nav-btn-secondary"
                             onclick="showTab('tab-bgp')"><span>→</span><span>הקודם: 3.7 ניתוב BGP</span></button>
-                        <button type="button" class="basic-nav-btn-primary"
-                            onclick="navigateToLocalFile('4.html', false)"><span>לפרק 4: שכבת
-                                התובלה</span><span>←</span></button>
+                        <a href="4.html" class="basic-nav-btn-primary no-underline"><span>לפרק 4: שכבת
+                                התובלה</span><span>←</span></a>
                     </div>
                 </div>
                 <div class="fast-mode-view space-y-4">
@@ -6875,9 +6874,8 @@
                     <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
                         <button type="button" class="fast-nav-btn-secondary"
                             onclick="showTab('tab-bgp')"><span>→</span><span>הקודם: 3.7 ניתוב BGP</span></button>
-                        <button type="button" class="fast-nav-btn-primary"
-                            onclick="navigateToLocalFile('4.html', false)"><span>לפרק 4: שכבת
-                                התובלה</span><span>←</span></button>
+                        <a href="4.html" class="fast-nav-btn-primary no-underline"><span>לפרק 4: שכבת
+                                התובלה</span><span>←</span></a>
                     </div>
                 </div>
             </section>
@@ -9229,14 +9227,10 @@
 
         function navigateToLocalFile(url, newTab) {
             try {
-                if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-                    if (newTab) {
-                        window.open(url, '_blank', 'noopener,noreferrer');
-                    } else {
-                        window.location.href = url;
-                    }
+                if (newTab) {
+                    window.open(url, '_blank', 'noopener,noreferrer');
                 } else {
-                    showModeToast('🔗 קישור לקובץ הקורס: ' + url + ' (פעיל בתיקיית הקורס המקומית)');
+                    window.location.href = url;
                 }
             } catch (e) {
                 console.log('Navigation to', url);
