@@ -857,18 +857,26 @@
                 קישורים מהירים ויצירת קשר
             </h4>
 
-            <!-- Action Quick Pills: Day 1 Guide & 5-Day Share -->
-            <div class="flex flex-wrap justify-center items-center gap-3 mb-6">
+            <!-- Action Quick Pills: Day 1 Guide, 5-Day Share & YouTube Video Playlist -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 w-full max-w-2xl">
                 <button onclick="window.showCourseWelcomeModal && window.showCourseWelcomeModal()"
-                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-sky-700 font-bold text-xs sm:text-sm shadow-sm border border-sky-200/80 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-sky-700 font-bold text-xs sm:text-sm shadow-sm border border-sky-200/80 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer">
                     <span>ℹ️</span>
                     <span>מדריך ומפת האתר</span>
                 </button>
                 <button onclick="window.showCourseShareModal && window.showCourseShareModal()"
-                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-navy-900 font-bold text-xs sm:text-sm shadow-sm border border-sky-300/80 hover:border-sky-500 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-navy-900 font-bold text-xs sm:text-sm shadow-sm border border-sky-300/80 hover:border-sky-500 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer">
                     <span>💙</span>
                     <span>שיתוף האתר ומאגר הקורסים</span>
                 </button>
+                <a href="https://www.youtube.com/playlist?list=PLTPceaysDaH0" target="_blank" rel="noopener noreferrer"
+                    title="פלייליסט סרטוני העזר המלא ב-YouTube (כל 50 תתי-הפרקים)"
+                    class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-red-700 font-bold text-xs sm:text-sm shadow-sm border border-red-200/80 hover:border-red-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-red-600 shrink-0" fill="currentColor" aria-hidden="true">
+                        <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/>
+                    </svg>
+                    <span>פלייליסט סרטוני העזר</span>
+                </a>
             </div>
 
             <div class="flex justify-center items-center gap-5 mb-8">
@@ -890,6 +898,15 @@
                         viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+                    </svg>
+                </a>
+
+                <!-- יוטיוב — פלייליסט סרטוני העזר -->
+                <a href="https://www.youtube.com/playlist?list=PLTPceaysDaH0" target="_blank" rel="noopener noreferrer"
+                    title="YouTube — פלייליסט סרטוני העזר של הקורס"
+                    class="group w-14 h-14 bg-white/30 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-sm border border-white/40 hover:border-red-400 hover:bg-red-500/20 hover:shadow-lg hover:-translate-y-2 hover:scale-105 transition-all duration-300 text-slate-600">
+                    <svg class="w-7 h-7 group-hover:text-red-600 transition-colors" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/>
                     </svg>
                 </a>
             </div>
