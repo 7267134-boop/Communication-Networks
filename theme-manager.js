@@ -1,10 +1,32 @@
+/**
+ * Unified Theme Manager & Course Progress Tracker (100% Private, Local-Only)
+ * Single drop-in script powering both:
+ *  1. Site Theme (Normal / Dark / Reading) via localStorage ('site-theme') — applied immediately to prevent FOUC.
+ *  2. Learning Memory & Progress Tracker via localStorage ('course_progress_v1_<courseId>'):
+ *     - Zero network requests, zero permissions required, zero external data transmission.
+ *     - Index page: Unified square-proportioned, soft-rounded 3-part Control Hub anchored at top-right
+ *       (does NOT scroll down over page content):
+ *         * Top-Right: Theme switcher (☀️ / 🌙 / 📖)
+ *         * Top-Left:  Compact "המשך למידה" (resume from last visited chapter & sub-chapter)
+ *         * Bottom:    Animated rising liquid wave (0%-100%) -> opens seamless 7-chapter circular modal
+ *     - Chapter pages (1.html - 7.html):
+ *         * Soft emerald-green sidebar tint for learned sub-chapters (and soft amber for review-later)
+ *         * 3-state status selector (✓ נלמד | 🔖 לחזרה בהמשך | ○ לא נלמד) between Previous and Next buttons
+ *         * Automatic tracking of last visited unit + sub-chapter & deep-link hash support (#tab-...)
+ *         * Live cross-tab synchronization via localStorage storage events
+ */
 (function () {
-    // 1. Get saved theme or default to 'normal'
-    let currentTheme = localStorage.getItem('site-theme') || 'normal';
+    'use strict';
 
-    // 2. Inject dynamic styles based on theme
+    // =========================================================================
+    // PART A: THEME MANAGER (Runs immediately on load to prevent FOUC)
+    // =========================================================================
+    let currentTheme = 'normal';
+    try {
+        currentTheme = localStorage.getItem('site-theme') || 'normal';
+    } catch (e) { }
+
     function applyTheme() {
-        // Remove existing theme style if any
         const existing = document.getElementById('dynamic-theme-style');
         if (existing) existing.remove();
 
@@ -34,16 +56,15 @@
             }
 
             style.textContent = css;
-            document.head.appendChild(style);
+            (document.head || document.documentElement).appendChild(style);
         }
         updateThemeIcon();
     }
 
-    // 3. Update the floating button icon based on state (if present on index.html)
     function updateThemeIcon() {
         const btn = document.getElementById('theme-toggle-btn');
         if (!btn) return;
-        
+
         let iconHtml = '';
         if (currentTheme === 'normal') {
             iconHtml = '☀️';
@@ -55,8 +76,7 @@
         btn.innerHTML = iconHtml;
     }
 
-    // 4. Expose the toggle function globally
-    window.toggleTheme = function() {
+    window.toggleTheme = function () {
         if (currentTheme === 'normal') {
             currentTheme = 'dark';
         } else if (currentTheme === 'dark') {
@@ -64,21 +84,2348 @@
         } else {
             currentTheme = 'normal';
         }
-        localStorage.setItem('site-theme', currentTheme);
+        try {
+            localStorage.setItem('site-theme', currentTheme);
+        } catch (e) { }
         applyTheme();
     };
 
-    // Apply immediately on load to prevent FOUC (Flash of Unstyled Content)
+    // Apply immediately on script execution to prevent FOUC
     applyTheme();
-    
-    // Make sure icon updates once DOM is ready
-    window.addEventListener('DOMContentLoaded', updateThemeIcon);
 
-    // Listen to storage changes so toggling from index.html instantly updates all open chapter tabs
+    // =========================================================================
+    // PART B: COURSE PROGRESS TRACKER & LEARNING MEMORY
+    // =========================================================================
+    const COURSE_CONFIG = {
+        courseId: 'networks-20948',
+        courseTitle: 'רשתות תקשורת מחשבים',
+        units: [
+            {
+                id: '1',
+                shortLabel: 'פרק 1',
+                title: 'יחידה 1: מבוא ומושגים יסודיים',
+                file: '1.html',
+                color: '#10b981',
+                tabs: [
+                    { id: 'tab-networks', label: '1.1 סוגי רשתות, שידור וטופולוגיות' },
+                    { id: 'tab-layers', label: '1.2 ארכיטקטורת שכבות, כימוס ותקורה' },
+                    { id: 'tab-performance', label: '1.3 זמני שידור, התפשטות וביצועים' },
+                    { id: 'tab-signals', label: '1.4 אותות, מודם, אפנון ורשתות גישה' },
+                    { id: 'tab-switching', label: '1.5 מיתוג מעגלים/מנות, ריבוב ושקעים' }
+                ]
+            },
+            {
+                id: '2',
+                shortLabel: 'פרק 2',
+                title: 'יחידה 2: השכבה הפיזית ושכבת הערוץ',
+                file: '2.html',
+                color: '#059669',
+                tabs: [
+                    { id: 'tab-physical', label: '2.1 העברת סיביות ותווך קווי' },
+                    { id: 'tab-encoding', label: '2.2 שיטות קידוד (Line Coding)' },
+                    { id: 'tab-framing', label: '2.3 מסגור נתונים (Framing)' },
+                    { id: 'tab-errors', label: '2.4 גילוי ותיקון שגיאות (CRC)' },
+                    { id: 'tab-reliable', label: '2.5 שידור אמין וחלונות הזזה' },
+                    { id: 'tab-ethernet', label: '2.6 אתרנט וגישה לערוץ משותף' },
+                    { id: 'tab-exercises', label: '2.7 סיכום, נוסחאות ומעבדת תרגול' }
+                ]
+            },
+            {
+                id: '3',
+                shortLabel: 'פרק 3',
+                title: 'יחידה 3: שכבת הרשת (IP וניתוב)',
+                file: '3.html',
+                color: '#0d9488',
+                tabs: [
+                    { id: 'tab-switching', label: '3.1 מיתוג והעברה בין רשתות' },
+                    { id: 'tab-ipv4-frag', label: '3.2 פרוטוקול IPv4 ופרגמנטציה' },
+                    { id: 'tab-addressing-cidr', label: '3.3 כתובות IP, תת-רשתות, CIDR ו-NAT' },
+                    { id: 'tab-helpers', label: '3.4 פרוטוקולי עזר: ARP, DHCP, ICMP' },
+                    { id: 'tab-routing-dv', label: '3.5 ניתוב א\': גרף, וקטור מרחקים ו-RIP' },
+                    { id: 'tab-routing-ls', label: '3.6 ניתוב ב\': מצב קווים, OSPF ודייקסטרה' },
+                    { id: 'tab-bgp', label: '3.7 ניתוב בין-ארגוני: BGP, מדיניות ו-iBGP' },
+                    { id: 'tab-ipv6-exam', label: '3.8 פרוטוקול IPv6, מפת-על ותרגול מסכם' }
+                ]
+            },
+            {
+                id: '4',
+                shortLabel: 'פרק 4',
+                title: 'יחידה 4: שכבת התובלה (UDP ו-TCP)',
+                file: '4.html',
+                color: '#0891b2',
+                tabs: [
+                    { id: 'tab-intro', label: '4.1 מבוא, ריבוב, פורטים וסוקטים' },
+                    { id: 'tab-udp', label: '4.2 פרוטוקול UDP ו-Checksum' },
+                    { id: 'tab-tcp-basics', label: '4.3 יסודות TCP ומבנה הסגמנט' },
+                    { id: 'tab-tcp-conn', label: '4.4 הקמת קשר, ניתוק ומצבים' },
+                    { id: 'tab-tcp-flow', label: '4.5 חלון הזזה, בקרת זרימה ו-SWS' },
+                    { id: 'tab-tcp-rtt', label: '4.6 שידורים חוזרים, RTT ו-QUIC' },
+                    { id: 'tab-tcp-cc', label: '4.7 בקרת עומס ב-TCP ו-CUBIC' },
+                    { id: 'tab-exercises', label: '4.8 תרגול מסכם והכנה למבחן' }
+                ]
+            },
+            {
+                id: '5',
+                shortLabel: 'פרק 5',
+                title: 'יחידה 5: שכבת האפליקציה ושירותי רשת',
+                file: '5.html',
+                color: '#0284c7',
+                tabs: [
+                    { id: 'tab-intro', label: '5.1 יסודות שכבת האפליקציה' },
+                    { id: 'tab-email', label: '5.2 דואר אלקטרוני: SMTP ו-IMAP' },
+                    { id: 'tab-http', label: '5.3 פרוטוקול HTTP, קאש ועוגיות' },
+                    { id: 'tab-dns', label: '5.4 מערכת שמות המתחם (DNS)' },
+                    { id: 'tab-p2p', label: '5.5 רשתות כיסוי, P2P ו-CDN' },
+                    { id: 'tab-advanced', label: '5.6 מולטימדיה (SIP), REST ו-SNMP' },
+                    { id: 'tab-summary', label: '5.7 סיכום אינטגרטיבי למבחן' }
+                ]
+            },
+            {
+                id: '6',
+                shortLabel: 'פרק 6',
+                title: 'יחידה 6: רשתות אלחוטיות, סלולר וניידות',
+                file: '6.html',
+                color: '#14b8a6',
+                tabs: [
+                    { id: 'tab-intro', label: '6.1 אלחוטיות מול ניידות והתווך' },
+                    { id: 'tab-mac', label: '6.2 תחנה נסתרת/חשופה ו-CSMA/CA' },
+                    { id: 'tab-wifi-bt', label: '6.3 ארכיטקטורת 802.11 ו-Bluetooth' },
+                    { id: 'tab-mobileip', label: '6.4 ניידות בשכבת הרשת ו-Mobile IP' },
+                    { id: 'tab-cellular-arch', label: '6.5 תאים סלולריים ודורות 1G–5G' },
+                    { id: 'tab-multiplexing', label: '6.6 ריבוב: FDMA, TDMA, CDMA, OFDMA' },
+                    { id: 'tab-summary', label: '6.7 סיכום מערכתי ומלכודות מבחן' },
+                    { id: 'tab-exercises', label: '6.8 שאלות הבנה ומעבדות תרגול' }
+                ]
+            },
+            {
+                id: '7',
+                shortLabel: 'פרק 7',
+                title: 'יחידה 7: אבטחת רשתות (Network Security)',
+                file: '7.html',
+                color: '#16a34a',
+                tabs: [
+                    { id: 'tab-goals-threats', label: '7.1 מטרות האבטחה ווקטורי תקיפה' },
+                    { id: 'tab-crypto-symmetric', label: '7.2 קריפטוגרפיה והצפנה סימטרית' },
+                    { id: 'tab-asymmetric-rsa', label: '7.3 הצפנה אסימטרית ואלגוריתם RSA' },
+                    { id: 'tab-signatures-hash-pki', label: '7.4 חתימה דיגיטלית, Hash ו-PKI' },
+                    { id: 'tab-dos-synflood', label: '7.5 מתקפות DoS, SYN Flood ו-Cookies' },
+                    { id: 'tab-ddos-detection', label: '7.6 מתקפות DDoS, uRPF ואנומליות' },
+                    { id: 'tab-exercises', label: '7.7 שאלות, תרגילי חישוב ומבחן מסכם' }
+                ]
+            }
+        ]
+    };
+
+    const STORAGE_KEY = 'course_progress_v1_' + COURSE_CONFIG.courseId;
+
+    // -------------------------------------------------------------------------
+    // Local State Storage Helpers (100% Browser-Local)
+    // -------------------------------------------------------------------------
+    function createEmptyState() {
+        return {
+            statuses: {}, // "<unitId>:<tabId>" -> "learned" | "review" | "unlearned" (absent = untouched)
+            lastVisited: null, // { unitId, file, tabId, tabLabel, unitTitle, shortLabel, timestamp }
+            settings: {
+                autoMarkOnNext: true // Default ON: clicking "Next" auto-marks untouched tab as learned
+            }
+        };
+    }
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createEmptyState();
+            const parsed = JSON.parse(raw);
+            const parsedSettings = (parsed && typeof parsed.settings === 'object' && parsed.settings) ? parsed.settings : {};
+            return {
+                statuses: (parsed && typeof parsed.statuses === 'object' && parsed.statuses) ? parsed.statuses : {},
+                lastVisited: (parsed && parsed.lastVisited) ? parsed.lastVisited : null,
+                settings: {
+                    autoMarkOnNext: typeof parsedSettings.autoMarkOnNext === 'boolean' ? parsedSettings.autoMarkOnNext : true
+                }
+            };
+        } catch (e) {
+            return createEmptyState();
+        }
+    }
+
+    function saveState(state) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { }
+    }
+
+    function getStatusKey(unitId, tabId) {
+        return unitId + ':' + tabId;
+    }
+
+    function getTabStatus(state, unitId, tabId) {
+        return state.statuses[getStatusKey(unitId, tabId)] || 'unlearned';
+    }
+
+    function setTabStatus(unitId, tabId, status) {
+        const state = loadState();
+        const key = getStatusKey(unitId, tabId);
+        // Keep explicit 'unlearned' stored so auto-mark-on-next respects a user's manual choice
+        state.statuses[key] = status;
+        saveState(state);
+        return state;
+    }
+
+    function autoMarkTabIfUntouched(unitId, tabId) {
+        const state = loadState();
+        if (!state.settings || !state.settings.autoMarkOnNext) return false;
+        const key = getStatusKey(unitId, tabId);
+        // Only auto-mark if the user hasn't explicitly set a status on this sub-chapter before
+        if (Object.prototype.hasOwnProperty.call(state.statuses, key)) return false;
+        state.statuses[key] = 'learned';
+        saveState(state);
+        return true;
+    }
+
+    function setAutoMarkOnNext(enabled) {
+        const state = loadState();
+        state.settings.autoMarkOnNext = !!enabled;
+        saveState(state);
+        return state;
+    }
+
+    function recordLastVisited(unitId, tabId) {
+        const unit = COURSE_CONFIG.units.find(u => u.id === String(unitId));
+        if (!unit) return;
+        const tab = unit.tabs.find(t => t.id === tabId) || unit.tabs[0];
+        if (!tab) return;
+        const state = loadState();
+        state.lastVisited = {
+            unitId: unit.id,
+            file: unit.file,
+            tabId: tab.id,
+            tabLabel: tab.label,
+            unitTitle: unit.title,
+            shortLabel: unit.shortLabel,
+            timestamp: Date.now()
+        };
+        saveState(state);
+    }
+
+    function computeStats(state) {
+        let totalTabs = 0;
+        let totalLearned = 0;
+        let totalReview = 0;
+
+        const unitStats = COURSE_CONFIG.units.map(unit => {
+            const uTotal = unit.tabs.length;
+            let uLearned = 0;
+            let uReview = 0;
+            unit.tabs.forEach(tab => {
+                const st = getTabStatus(state, unit.id, tab.id);
+                if (st === 'learned') uLearned++;
+                else if (st === 'review') uReview++;
+            });
+            totalTabs += uTotal;
+            totalLearned += uLearned;
+            totalReview += uReview;
+            return {
+                unit,
+                total: uTotal,
+                learned: uLearned,
+                review: uReview,
+                unlearned: uTotal - uLearned - uReview,
+                percent: uTotal ? Math.round((uLearned / uTotal) * 100) : 0
+            };
+        });
+
+        const overallPercent = totalTabs ? Math.round((totalLearned / totalTabs) * 100) : 0;
+        return {
+            totalTabs,
+            totalLearned,
+            totalReview,
+            totalUnlearned: totalTabs - totalLearned - totalReview,
+            overallPercent,
+            unitStats
+        };
+    }
+
+    function getCurrentFileName() {
+        const path = window.location.pathname || '';
+        const parts = path.split('/');
+        let name = parts[parts.length - 1] || 'index.html';
+        if (!name || name === '') name = 'index.html';
+        return decodeURIComponent(name).toLowerCase();
+    }
+
+    function getCurrentUnit() {
+        const fileName = getCurrentFileName();
+        return COURSE_CONFIG.units.find(u => u.file.toLowerCase() === fileName) || null;
+    }
+
+    function isIndexPage() {
+        const fileName = getCurrentFileName();
+        return fileName === 'index.html' || fileName === '' || !!document.getElementById('theme-toggle-btn');
+    }
+
+    // -------------------------------------------------------------------------
+    // Styles Injection
+    // -------------------------------------------------------------------------
+    function injectStyles() {
+        if (document.getElementById('course-progress-tracker-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'course-progress-tracker-styles';
+        style.textContent = `
+            /* ============================================================
+               UNIFIED 3-PART SQUARE-PROPORTIONED CONTROL PANEL (TOP-RIGHT)
+               Anchored at top (position: absolute) so it does NOT scroll down
+               ============================================================ */
+            #cp-control-hub {
+                position: absolute;
+                top: 0.65rem;
+                right: 0.5rem;
+                z-index: 50;
+                width: 142px;
+                direction: rtl;
+                border-radius: 24px;
+                background: rgba(255, 255, 255, 0.82);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1.5px solid rgba(148, 163, 184, 0.45);
+                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+                font-family: inherit;
+                user-select: none;
+            }
+            @media (min-width: 640px) {
+                #cp-control-hub {
+                    top: 1.1rem;
+                    right: 0.65rem;
+                    width: 152px;
+                    border-radius: 26px;
+                }
+            }
+            @media (min-width: 1280px) {
+                #cp-control-hub {
+                    top: 1.15rem;
+                    right: 0.8rem;
+                    width: 160px;
+                    border-radius: 28px;
+                }
+            }
+            #cp-control-hub:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 14px 34px rgba(2, 132, 199, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+            }
+
+            /* Top Row: Theme Toggle (Top-Right) + Resume (Top-Left) */
+            .cp-hub-top {
+                display: grid;
+                grid-template-columns: 48px 1fr;
+                align-items: stretch;
+                min-height: 54px;
+                border-bottom: 1px solid rgba(186, 230, 253, 0.75);
+                background: rgba(255, 255, 255, 0.55);
+            }
+            @media (min-width: 640px) {
+                .cp-hub-top {
+                    grid-template-columns: 52px 1fr;
+                    min-height: 60px;
+                }
+            }
+            @media (min-width: 1280px) {
+                .cp-hub-top {
+                    grid-template-columns: 54px 1fr;
+                    min-height: 64px;
+                }
+            }
+
+            /* Docked Theme Toggle Slot (Top-Right cell in RTL) + Hover Day/Night/Seasons Sky Animation */
+            #cp-hub-theme-slot {
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-left: 1px solid rgba(186, 230, 253, 0.75);
+                background: rgba(255, 255, 255, 0.72);
+                transition: background 0.3s ease;
+            }
+            .cp-theme-sky-bg {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                opacity: 0;
+                pointer-events: none;
+                background: linear-gradient(
+                    180deg,
+                    #bae6fd 0%,
+                    #fef08a 18%,
+                    #fdba74 34%,
+                    #818cf8 52%,
+                    #1e293b 68%,
+                    #fde68a 86%,
+                    #bae6fd 100%
+                );
+                background-size: 100% 500%;
+                transition: opacity 0.35s ease;
+            }
+            .cp-theme-stars {
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                opacity: 0;
+                pointer-events: none;
+                background-image:
+                    radial-gradient(1.3px 1.3px at 22% 24%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+                    radial-gradient(1.1px 1.1px at 74% 30%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+                    radial-gradient(1.4px 1.4px at 36% 74%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+                    radial-gradient(1px 1px at 78% 72%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+            }
+            #cp-hub-theme-slot:hover .cp-theme-sky-bg {
+                opacity: 0.72;
+                animation: cpSkySeasonsCycle 5.5s ease-in-out infinite;
+            }
+            #cp-hub-theme-slot:hover .cp-theme-stars {
+                animation: cpStarsTwinkleCycle 5.5s ease-in-out infinite;
+            }
+            @keyframes cpSkySeasonsCycle {
+                0%   { background-position: 0% 0%; }
+                50%  { background-position: 0% 72%; }
+                100% { background-position: 0% 100%; }
+            }
+            @keyframes cpStarsTwinkleCycle {
+                0%, 34%, 82%, 100% { opacity: 0; }
+                50%, 66% { opacity: 0.9; }
+            }
+            #cp-hub-theme-slot #theme-toggle-btn {
+                position: relative !important;
+                z-index: 2 !important;
+                inset: auto !important;
+                width: 100% !important;
+                height: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                font-size: 1.35rem !important;
+                cursor: pointer;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                transition: transform 0.35s ease !important;
+            }
+            #cp-hub-theme-slot:hover #theme-toggle-btn {
+                animation: cpOrbFloat 2.4s ease-in-out infinite;
+            }
+            @keyframes cpOrbFloat {
+                0%, 100% { transform: translateY(0) scale(1.08) rotate(0deg); }
+                50%      { transform: translateY(-2.5px) scale(1.14) rotate(10deg); }
+            }
+
+            /* Top-Left Cell: Clean Centered Stacked Resume Button + Hover Forward-Flow Animation */
+            #cp-hub-resume-btn {
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding: 7px 8px;
+                border: none;
+                background: linear-gradient(135deg, rgba(240, 249, 255, 0.9) 0%, rgba(224, 242, 254, 0.94) 100%);
+                cursor: pointer;
+                color: #0c4a6e;
+                transition: background 0.25s ease, color 0.22s ease;
+                min-width: 0;
+                text-align: center;
+            }
+            .cp-resume-flow-bg {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                opacity: 0;
+                pointer-events: none;
+                background: repeating-linear-gradient(
+                    -60deg,
+                    rgba(14, 165, 233, 0.0) 0px,
+                    rgba(14, 165, 233, 0.0) 10px,
+                    rgba(56, 189, 248, 0.22) 10px,
+                    rgba(37, 99, 235, 0.14) 20px
+                );
+                background-size: 40px 40px;
+                transition: opacity 0.3s ease;
+            }
+            #cp-hub-resume-btn:hover .cp-resume-flow-bg {
+                opacity: 1;
+                animation: cpForwardFlow 1.4s linear infinite;
+            }
+            @keyframes cpForwardFlow {
+                0%   { background-position: 40px 0; }
+                100% { background-position: 0 0; }
+            }
+            #cp-hub-resume-btn:hover {
+                color: #0369a1;
+            }
+            .cp-resume-top-line {
+                position: relative;
+                z-index: 2;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                max-width: 100%;
+            }
+            .cp-resume-icon {
+                position: relative;
+                width: 20px;
+                height: 20px;
+                border-radius: 9999px;
+                background: linear-gradient(135deg, #0284c7, #2563eb);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+                transition: transform 0.22s ease;
+            }
+            #cp-hub-resume-btn:hover .cp-resume-icon {
+                animation: cpPlayPulse 1.5s ease-out infinite;
+            }
+            @keyframes cpPlayPulse {
+                0%   { transform: scale(1.06); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); }
+                70%  { transform: scale(1.1);  box-shadow: 0 0 0 7px rgba(14, 165, 233, 0); }
+                100% { transform: scale(1.06); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+            }
+            .cp-resume-title {
+                font-size: 0.74rem;
+                font-weight: 900;
+                white-space: nowrap;
+                line-height: 1;
+            }
+            .cp-resume-loc {
+                position: relative;
+                z-index: 2;
+                font-size: 0.64rem;
+                font-weight: 800;
+                color: #0369a1;
+                background: rgba(255, 255, 255, 0.86);
+                border: 1px solid rgba(125, 211, 252, 0.75);
+                padding: 1.5px 8px;
+                border-radius: 9999px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+                line-height: 1.25;
+            }
+            @media (min-width: 640px) {
+                .cp-resume-title { font-size: 0.78rem; }
+                .cp-resume-loc { font-size: 0.66rem; }
+            }
+
+            /* Bottom Cell: Taller Rising Liquid Wave Progress Trigger (Square Feel) */
+            #cp-hub-progress-btn {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                height: 68px;
+                padding: 8px 10px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+                overflow: hidden;
+                color: #0f172a;
+                transition: filter 0.2s ease;
+            }
+            @media (min-width: 640px) {
+                #cp-hub-progress-btn {
+                    height: 76px;
+                }
+            }
+            @media (min-width: 1280px) {
+                #cp-hub-progress-btn {
+                    height: 82px;
+                }
+            }
+            #cp-hub-progress-btn:hover {
+                filter: brightness(1.03);
+            }
+
+            /* Rising Liquid Wave Container */
+            .cp-liquid-wrap {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                overflow: hidden;
+                z-index: 0;
+                background: linear-gradient(180deg, rgba(240, 253, 244, 0.62) 0%, rgba(224, 242, 254, 0.45) 100%);
+            }
+            .cp-liquid-fill {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: var(--cp-fill-pct, 0%);
+                transition: height 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+                background: linear-gradient(180deg, rgba(16, 185, 129, 0.5) 0%, rgba(5, 150, 105, 0.74) 100%);
+            }
+            .cp-liquid-wave {
+                position: absolute;
+                left: 0;
+                top: -9px;
+                width: 200%;
+                height: 12px;
+                opacity: 0.9;
+                animation: cpWaveSlide 4.2s linear infinite;
+            }
+            .cp-liquid-wave-back {
+                position: absolute;
+                left: 0;
+                top: -7px;
+                width: 200%;
+                height: 12px;
+                opacity: 0.45;
+                animation: cpWaveSlideReverse 6.4s linear infinite;
+            }
+            @keyframes cpWaveSlide {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+            }
+            @keyframes cpWaveSlideReverse {
+                0% { transform: translateX(-50%); }
+                100% { transform: translateX(0); }
+            }
+
+            .cp-hub-progress-content {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+                line-height: 1.1;
+            }
+            .cp-hub-pct {
+                font-size: 1.25rem;
+                font-weight: 900;
+                color: #064e3b;
+                text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92);
+                letter-spacing: -0.02em;
+            }
+            .cp-hub-sub {
+                font-size: 0.68rem;
+                font-weight: 800;
+                color: #0f766e;
+                text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92);
+            }
+
+            /* ============================================================
+               PROGRESS OVERVIEW MODAL (CONTINUOUS ZERO-JITTER RADIAL RING)
+               ============================================================ */
+            #cp-progress-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                background: rgba(15, 23, 42, 0.56);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.28s ease;
+                direction: rtl;
+            }
+            #cp-progress-modal-backdrop.open {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            #cp-progress-modal-card {
+                width: 100%;
+                max-width: 940px;
+                max-height: 90vh;
+                display: flex;
+                flex-direction: column;
+                background: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 249, 255, 0.97) 100%);
+                border: 1.5px solid rgba(186, 230, 253, 0.95);
+                border-radius: 28px;
+                box-shadow: 0 28px 70px rgba(15, 23, 42, 0.32);
+                overflow: hidden;
+                transform: scale(0.95) translateY(12px);
+                transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            #cp-progress-modal-backdrop.open #cp-progress-modal-card {
+                transform: scale(1) translateY(0);
+            }
+
+            .cp-modal-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem 1.35rem;
+                border-bottom: 1px solid rgba(186, 230, 253, 0.75);
+                background: rgba(255, 255, 255, 0.85);
+            }
+            .cp-modal-body {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+                padding: 1.25rem 1.35rem 1.2rem;
+                overflow-y: auto;
+            }
+            @media (min-width: 820px) {
+                .cp-modal-body {
+                    grid-template-columns: 380px 1fr;
+                    align-items: start;
+                }
+            }
+
+            /* Continuous Ring Stage — Zero Jitter */
+            .cp-ring-stage {
+                position: relative;
+                width: 100%;
+                max-width: 360px;
+                margin: 0 auto;
+                aspect-ratio: 1 / 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .cp-ring-svg {
+                width: 100%;
+                height: 100%;
+                overflow: visible;
+            }
+            .cp-seg-hit {
+                fill: none;
+                stroke: transparent;
+                stroke-width: 46;
+                cursor: pointer;
+                pointer-events: stroke;
+            }
+            .cp-seg-hover-halo {
+                fill: none;
+                stroke: rgba(16, 185, 129, 0.22);
+                stroke-width: 32;
+                stroke-linecap: butt;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.26s ease;
+            }
+            .cp-seg-group.active .cp-seg-hover-halo {
+                opacity: 1;
+            }
+            .cp-seg-track-tint {
+                fill: none;
+                stroke: rgba(148, 163, 184, 0.16);
+                stroke-width: 24;
+                stroke-linecap: butt;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.24s ease;
+            }
+            .cp-seg-group.active .cp-seg-track-tint {
+                opacity: 1;
+            }
+            .cp-seg-fill {
+                fill: none;
+                stroke-width: 24;
+                stroke-linecap: butt;
+                pointer-events: none;
+                transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+            }
+            .cp-seg-group.active .cp-seg-fill {
+                filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.55)) brightness(1.06);
+            }
+            .cp-seg-review {
+                fill: none;
+                stroke: #f59e0b;
+                stroke-width: 6;
+                stroke-linecap: butt;
+                opacity: 0.92;
+                pointer-events: none;
+                transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .cp-seg-label {
+                font-size: 11px;
+                font-weight: 800;
+                fill: #475569;
+                text-anchor: middle;
+                dominant-baseline: middle;
+                pointer-events: none;
+                transition: fill 0.22s ease;
+            }
+            .cp-seg-group.active .cp-seg-label {
+                fill: #047857;
+                font-weight: 900;
+            }
+
+            /* Center Liquid Wave Hub inside the Big Circle */
+            .cp-ring-center {
+                position: absolute;
+                width: 184px;
+                height: 184px;
+                border-radius: 9999px;
+                background: #ffffff;
+                border: 2px solid rgba(186, 230, 253, 0.92);
+                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 14px;
+                pointer-events: none;
+            }
+            .cp-center-wave-fill {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: var(--cp-center-pct, 0%);
+                background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.48) 100%);
+                transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+                z-index: 0;
+            }
+            .cp-center-content {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+            }
+
+            /* Sub-chapter list in modal */
+            .cp-subtab-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 8px 10px;
+                border-radius: 12px;
+                border: 1px solid rgba(203, 213, 225, 0.7);
+                background: rgba(255, 255, 255, 0.88);
+                transition: all 0.2s ease;
+            }
+            .cp-subtab-row:hover {
+                border-color: #38bdf8;
+                transform: translateX(-2px);
+                box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+            }
+            .cp-subtab-row.st-learned {
+                background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+                border-color: #6ee7b7;
+            }
+            .cp-subtab-row.st-review {
+                background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+                border-color: #fcd34d;
+            }
+
+            /* Privacy & Settings Strip inside Modal */
+            .cp-settings-strip {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 9px 14px;
+                background: rgba(255, 255, 255, 0.9);
+                border-top: 1px solid rgba(186, 230, 253, 0.8);
+                font-size: 0.74rem;
+                color: #1e293b;
+            }
+            .cp-switch {
+                position: relative;
+                display: inline-block;
+                width: 40px;
+                height: 22px;
+                flex-shrink: 0;
+                cursor: pointer;
+            }
+            .cp-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+            .cp-switch-slider {
+                position: absolute;
+                inset: 0;
+                border-radius: 9999px;
+                background: #cbd5e1;
+                transition: background 0.22s ease;
+            }
+            .cp-switch-slider::before {
+                content: '';
+                position: absolute;
+                width: 16px;
+                height: 16px;
+                left: 3px;
+                top: 3px;
+                border-radius: 9999px;
+                background: #ffffff;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+                transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .cp-switch input:checked + .cp-switch-slider {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+            .cp-switch input:checked + .cp-switch-slider::before {
+                transform: translateX(18px);
+            }
+
+            /* Privacy Notice Strip */
+            .cp-privacy-strip {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 14px;
+                background: rgba(240, 253, 244, 0.85);
+                border-top: 1px solid rgba(167, 243, 208, 0.85);
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: #065f46;
+            }
+
+            /* ============================================================
+               SIDEBAR SOFT-GREEN (LEARNED) & SOFT-AMBER (REVIEW) TINTS
+               ============================================================ */
+            .nav-btn.cp-nav-learned {
+                background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+                border-color: #6ee7b7 !important;
+                color: #065f46 !important;
+                box-shadow: inset -4px 0 0 #10b981, 0 2px 6px rgba(16, 185, 129, 0.12) !important;
+            }
+            .nav-btn.cp-nav-learned:hover {
+                background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+                border-color: #34d399 !important;
+            }
+            .nav-btn.cp-nav-learned.active-nav {
+                background: linear-gradient(135deg, #059669 0%, #10b981 55%, #047857 100%) !important;
+                border-color: #34d399 !important;
+                color: #ffffff !important;
+                box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35) !important;
+            }
+
+            .nav-btn.cp-nav-review {
+                background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+                border-color: #fcd34d !important;
+                color: #92400e !important;
+                box-shadow: inset -4px 0 0 #f59e0b, 0 2px 6px rgba(245, 158, 11, 0.12) !important;
+            }
+            .nav-btn.cp-nav-review:hover {
+                background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+                border-color: #fbbf24 !important;
+            }
+            .nav-btn.cp-nav-review.active-nav {
+                background: linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #b45309 100%) !important;
+                border-color: #fcd34d !important;
+                color: #ffffff !important;
+                box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35) !important;
+            }
+
+            .cp-nav-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                font-weight: 900;
+                padding: 1px 6px;
+                border-radius: 9999px;
+                margin-right: 6px;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
+            .cp-nav-badge-learned {
+                background: rgba(16, 185, 129, 0.18);
+                color: #047857;
+                border: 1px solid rgba(16, 185, 129, 0.45);
+            }
+            .nav-btn.active-nav .cp-nav-badge-learned {
+                background: rgba(255, 255, 255, 0.25);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.55);
+            }
+            .cp-nav-badge-review {
+                background: rgba(245, 158, 11, 0.2);
+                color: #b45309;
+                border: 1px solid rgba(245, 158, 11, 0.45);
+            }
+            .nav-btn.active-nav .cp-nav-badge-review {
+                background: rgba(255, 255, 255, 0.25);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.55);
+            }
+
+            /* ============================================================
+               FOOTER 3-STATE STATUS BAR (BETWEEN PREVIOUS & NEXT)
+               ============================================================ */
+            .cp-status-bar {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 4px;
+                border-radius: 9999px;
+                background: rgba(255, 255, 255, 0.92);
+                border: 1.5px solid rgba(186, 230, 253, 0.95);
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .cp-status-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 6px 12px;
+                border-radius: 9999px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: #475569;
+                font-size: 0.75rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+                white-space: nowrap;
+            }
+            .cp-status-btn:hover {
+                background: rgba(241, 245, 249, 0.95);
+                color: #0f172a;
+            }
+            .cp-status-btn.active-learned {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: #ffffff;
+                border-color: #34d399;
+                box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+                transform: scale(1.03);
+            }
+            .cp-status-btn.active-review {
+                background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                color: #ffffff;
+                border-color: #fcd34d;
+                box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+                transform: scale(1.03);
+            }
+            .cp-status-btn.active-unlearned {
+                background: #e2e8f0;
+                color: #1e293b;
+                border-color: #cbd5e1;
+                box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+            }
+
+            /* Sidebar Mini Unit Progress Bar */
+            #cp-sidebar-unit-progress {
+                margin: 0 0 8px 0;
+                padding: 8px 10px;
+                border-radius: 12px;
+                background: rgba(255, 255, 255, 0.82);
+                border: 1px solid rgba(186, 230, 253, 0.85);
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            }
+            /* Mathematically Centered 3-Column Footer Grid (Prev | Status | Next) */
+            .cp-footer-grid {
+                display: grid !important;
+                grid-template-columns: 1fr auto 1fr !important;
+                align-items: center !important;
+                gap: 0.75rem !important;
+            }
+            .cp-footer-slot-prev {
+                justify-self: start;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .cp-footer-slot-center {
+                justify-self: center;
+                display: flex;
+                justify-content: center;
+            }
+            .cp-footer-slot-next {
+                justify-self: end;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .cp-nav-placeholder {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 7px 14px;
+                border-radius: 9999px;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                background: rgba(248, 250, 252, 0.7);
+                color: #94a3b8;
+                font-size: 0.78rem;
+                font-weight: 800;
+                white-space: nowrap;
+                cursor: not-allowed;
+                opacity: 0.55;
+                user-select: none;
+            }
+            @media (max-width: 720px) {
+                .cp-footer-grid {
+                    display: flex !important;
+                    flex-wrap: wrap !important;
+                    justify-content: center !important;
+                }
+                .cp-footer-slot-prev,
+                .cp-footer-slot-center,
+                .cp-footer-slot-next {
+                    justify-self: auto;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // -------------------------------------------------------------------------
+    // Index Page: Anchored Square 3-Part Control Hub + Continuous Circular Modal
+    // -------------------------------------------------------------------------
+    let modalSelectedUnitId = null;
+    let modalHoveredUnitId = null;
+    let modalFilter = 'all';
+
+    function anchorOtherCoursesButton() {
+        // Ensure the "לקורסים נוספים" button is also anchored at the top (never scrolls down over content)
+        const otherCoursesLink = document.querySelector('a[href*="all-the-courses.pages.dev"]');
+        if (otherCoursesLink && otherCoursesLink.classList.contains('fixed')) {
+            otherCoursesLink.classList.remove('fixed');
+            otherCoursesLink.classList.add('absolute');
+        }
+    }
+
+    function renderControlHub() {
+        anchorOtherCoursesButton();
+
+        if (document.getElementById('cp-control-hub')) {
+            updateControlHub();
+            return;
+        }
+
+        const hub = document.createElement('div');
+        hub.id = 'cp-control-hub';
+        hub.setAttribute('role', 'region');
+        hub.setAttribute('aria-label', 'פאנל שליטה: מצב תצוגה, המשך למידה והתקדמות');
+
+        hub.innerHTML = `
+            <!-- Top Row: Theme Toggle (Top-Right) + Resume Learning (Top-Left) -->
+            <div class="cp-hub-top">
+                <div id="cp-hub-theme-slot" title="החלף ערכת נושא (רגיל -> כהה -> קריאה)">
+                    <div class="cp-theme-sky-bg" aria-hidden="true"></div>
+                    <div class="cp-theme-stars" aria-hidden="true"></div>
+                </div>
+                <button id="cp-hub-resume-btn" type="button" title="המשך מהמקום האחרון שבו הפסקת">
+                    <div class="cp-resume-flow-bg" aria-hidden="true"></div>
+                    <span class="cp-resume-top-line">
+                        <span class="cp-resume-icon" aria-hidden="true">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </span>
+                        <span class="cp-resume-title" id="cp-resume-title-text">המשך</span>
+                    </span>
+                    <span class="cp-resume-loc" id="cp-resume-loc-text">פרק 1.1</span>
+                </button>
+            </div>
+
+            <!-- Bottom Row: Rising Liquid Wave Progress Trigger -->
+            <button id="cp-hub-progress-btn" type="button" title="פתיחת מפת ההתקדמות והפרקים שנלמדו">
+                <div class="cp-liquid-wrap">
+                    <div class="cp-liquid-fill" id="cp-hub-liquid-fill" style="--cp-fill-pct: 0%;">
+                        <svg class="cp-liquid-wave-back" viewBox="0 0 240 20" preserveAspectRatio="none">
+                            <path d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 225,14 240,10 L240,20 L0,20 Z" fill="rgba(52, 211, 153, 0.75)"></path>
+                        </svg>
+                        <svg class="cp-liquid-wave" viewBox="0 0 240 20" preserveAspectRatio="none">
+                            <path d="M0,10 C30,18 60,2 90,10 C120,18 150,2 180,10 C210,18 225,6 240,10 L240,20 L0,20 Z" fill="rgba(16, 185, 129, 0.85)"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="cp-hub-progress-content">
+                    <span class="cp-hub-pct" id="cp-hub-pct-text">0%</span>
+                    <span class="cp-hub-sub" id="cp-hub-sub-text">0/50 נלמדו</span>
+                </div>
+            </button>
+        `;
+
+        document.body.appendChild(hub);
+
+        // Dock existing #theme-toggle-btn seamlessly into the top-right slot
+        const themeSlot = document.getElementById('cp-hub-theme-slot');
+        const existingThemeBtn = document.getElementById('theme-toggle-btn');
+        if (existingThemeBtn && themeSlot) {
+            themeSlot.appendChild(existingThemeBtn);
+        } else if (themeSlot) {
+            const fallbackBtn = document.createElement('button');
+            fallbackBtn.id = 'theme-toggle-btn';
+            fallbackBtn.type = 'button';
+            fallbackBtn.onclick = window.toggleTheme;
+            themeSlot.appendChild(fallbackBtn);
+        }
+        updateThemeIcon();
+
+        document.getElementById('cp-hub-progress-btn').addEventListener('click', openProgressModal);
+        document.getElementById('cp-hub-resume-btn').addEventListener('click', handleResumeClick);
+
+        updateControlHub();
+    }
+
+    function updateControlHub() {
+        const state = loadState();
+        const stats = computeStats(state);
+
+        const fillEl = document.getElementById('cp-hub-liquid-fill');
+        const pctEl = document.getElementById('cp-hub-pct-text');
+        const subEl = document.getElementById('cp-hub-sub-text');
+        const resumeTitleEl = document.getElementById('cp-resume-title-text');
+        const resumeLocEl = document.getElementById('cp-resume-loc-text');
+        const resumeBtn = document.getElementById('cp-hub-resume-btn');
+
+        if (fillEl) {
+            const visualPct = stats.overallPercent === 0 ? 0 : Math.max(14, stats.overallPercent);
+            fillEl.style.setProperty('--cp-fill-pct', visualPct + '%');
+        }
+        if (pctEl) pctEl.textContent = stats.overallPercent + '%';
+        if (subEl) subEl.textContent = stats.totalLearned + '/' + stats.totalTabs + ' נלמדו';
+
+        if (resumeTitleEl && resumeLocEl) {
+            if (state.lastVisited) {
+                resumeTitleEl.textContent = 'המשך';
+                const numMatch = (state.lastVisited.tabLabel || '').match(/^(\d+\.\d+)/);
+                const shortLoc = numMatch ? ('פרק ' + numMatch[1]) : (state.lastVisited.shortLabel || ('פרק ' + state.lastVisited.unitId));
+                resumeLocEl.textContent = shortLoc;
+                if (resumeBtn) {
+                    resumeBtn.title = 'חזרה לפרק האחרון שנכנסת אליו: ' + (state.lastVisited.tabLabel || shortLoc);
+                }
+            } else {
+                resumeTitleEl.textContent = 'התחל';
+                resumeLocEl.textContent = 'פרק 1.1';
+                if (resumeBtn) resumeBtn.title = 'התחל למידה בפרק 1';
+            }
+        }
+    }
+
+    function handleResumeClick() {
+        const state = loadState();
+        if (state.lastVisited && state.lastVisited.file) {
+            const target = state.lastVisited.file + (state.lastVisited.tabId ? '#' + state.lastVisited.tabId : '');
+            window.location.href = target;
+        } else {
+            window.location.href = COURSE_CONFIG.units[0].file;
+        }
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+        return {
+            x: cx + r * Math.cos(rad),
+            y: cy + r * Math.sin(rad)
+        };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+        const start = polarToCartesian(cx, cy, r, startAngle);
+        const end = polarToCartesian(cx, cy, r, endAngle);
+        const largeArc = endAngle - startAngle <= 180 ? '0' : '1';
+        return ['M', start.x.toFixed(2), start.y.toFixed(2), 'A', r, r, 0, largeArc, 1, end.x.toFixed(2), end.y.toFixed(2)].join(' ');
+    }
+
+    function ensureProgressModal() {
+        if (document.getElementById('cp-progress-modal-backdrop')) return;
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'cp-progress-modal-backdrop';
+        backdrop.innerHTML = `
+            <div id="cp-progress-modal-card" role="dialog" aria-modal="true" aria-labelledby="cp-modal-heading">
+                <div class="cp-modal-header">
+                    <div>
+                        <h2 id="cp-modal-heading" style="margin:0; font-size:1.15rem; font-weight:900; color:#0f172a;">
+                            🎯 מפת ההתקדמות שלי — ${COURSE_CONFIG.courseTitle}
+                        </h2>
+                        <p style="margin:2px 0 0; font-size:0.76rem; color:#475569; font-weight:600;">
+                            העבירו עכבר או לחצו על כל פרק במעגל כדי לראות מה נלמד, מה לחזרה, ומה ממתין לכם
+                        </p>
+                    </div>
+                    <button id="cp-modal-close-btn" type="button" aria-label="סגירה"
+                        style="width:36px; height:36px; border-radius:12px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:1.1rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="cp-modal-body">
+                    <!-- Continuous 7-Unit Radial Circle Stage -->
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                        <div class="cp-ring-stage" id="cp-ring-stage">
+                            <svg class="cp-ring-svg" id="cp-ring-svg" viewBox="0 0 360 360"></svg>
+                            <div class="cp-ring-center" id="cp-ring-center">
+                                <div class="cp-center-wave-fill" id="cp-center-wave-fill" style="--cp-center-pct: 0%;">
+                                    <svg class="cp-liquid-wave-back" style="top:-7px; height:10px;" viewBox="0 0 240 20" preserveAspectRatio="none">
+                                        <path d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 225,14 240,10 L240,20 L0,20 Z" fill="rgba(52, 211, 153, 0.55)"></path>
+                                    </svg>
+                                    <svg class="cp-liquid-wave" style="top:-9px; height:11px;" viewBox="0 0 240 20" preserveAspectRatio="none">
+                                        <path d="M0,10 C30,18 60,2 90,10 C120,18 150,2 180,10 C210,18 225,6 240,10 L240,20 L0,20 Z" fill="rgba(16, 185, 129, 0.65)"></path>
+                                    </svg>
+                                </div>
+                                <div class="cp-center-content" id="cp-center-content"></div>
+                            </div>
+                        </div>
+
+                        <!-- Legend + Quick Stats -->
+                        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; font-size:0.72rem; font-weight:800;">
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#10b981;"></span>
+                                <span id="cp-legend-learned">נלמד: 0</span>
+                            </span>
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#fffbeb; color:#b45309; border:1px solid #fcd34d;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#f59e0b;"></span>
+                                <span id="cp-legend-review">לחזרה: 0</span>
+                            </span>
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#94a3b8;"></span>
+                                <span id="cp-legend-unlearned">לא נלמד: 0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Unit & Sub-Chapter Inspector Panel -->
+                    <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                            <div id="cp-inspector-title" style="font-size:0.95rem; font-weight:900; color:#0c4a6e;"></div>
+                            <div style="display:flex; gap:4px;" id="cp-filter-pills">
+                                <button type="button" data-filter="all" class="cp-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #cbd5e1;">הכל</button>
+                                <button type="button" data-filter="learned" class="cp-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #6ee7b7;">נלמד</button>
+                                <button type="button" data-filter="review" class="cp-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #fcd34d;">לחזרה</button>
+                                <button type="button" data-filter="unlearned" class="cp-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #cbd5e1;">נותר</button>
+                            </div>
+                        </div>
+
+                        <div id="cp-unit-pills" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+                        <div id="cp-subtabs-list" style="display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; padding-left:4px;"></div>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid rgba(186,230,253,0.75); margin-top:auto;">
+                            <button id="cp-modal-resume-btn" type="button"
+                                style="padding:7px 14px; border-radius:12px; border:none; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:0.78rem; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(2,132,199,0.28);">
+                                ▶ המשך מאיפה שהפסקתי
+                            </button>
+                            <button id="cp-modal-reset-btn" type="button"
+                                style="padding:6px 11px; border-radius:10px; border:1px solid #fecaca; background:#fff5f5; color:#b91c1c; font-size:0.72rem; font-weight:800; cursor:pointer;">
+                                איפוס סימונים
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Strip: Auto-Mark as Learned on Next -->
+                <div class="cp-settings-strip">
+                    <div style="display:flex; flex-direction:column; gap:1px;">
+                        <span style="font-weight:900; color:#0f172a;">⚙️ סימון אוטומטי כ"נלמד" במעבר ל"הבא"</span>
+                        <span style="font-size:0.68rem; color:#475569; font-weight:600;">
+                            לחיצה על כפתור "הבא" תסמן אוטומטית את הפרק הנוכחי כנלמד (אלא אם כבר סימנת לו סטטוס אחר)
+                        </span>
+                    </div>
+                    <label class="cp-switch" title="הפעלה/כיבוי של סימון אוטומטי במעבר לפרק הבא">
+                        <input type="checkbox" id="cp-setting-automark" checked />
+                        <span class="cp-switch-slider"></span>
+                    </label>
+                </div>
+
+                <!-- 100% Local & Private Browser Cache Notice -->
+                <div class="cp-privacy-strip">
+                    <span aria-hidden="true" style="font-size:0.9rem;">🔒</span>
+                    <span>
+                        פרטיות מלאה: כל סימוני ההתקדמות והמיקום האחרון נשמרים באופן מקומי בלבד בזיכרון הדפדפן שלך (localStorage) — ללא שרתים, ללא צורך בהרשאות וללא העברת מידע לשום גורם חיצוני.
+                    </span>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(backdrop);
+
+        backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) closeProgressModal();
+        });
+        document.getElementById('cp-modal-close-btn').addEventListener('click', closeProgressModal);
+        document.getElementById('cp-modal-resume-btn').addEventListener('click', handleResumeClick);
+        const autoMarkToggle = document.getElementById('cp-setting-automark');
+        if (autoMarkToggle) {
+            autoMarkToggle.checked = loadState().settings.autoMarkOnNext;
+            autoMarkToggle.addEventListener('change', function () {
+                setAutoMarkOnNext(autoMarkToggle.checked);
+            });
+        }
+        document.getElementById('cp-modal-reset-btn').addEventListener('click', function () {
+            if (window.confirm('לאפס את כל סימוני ההתקדמות בקורס זה?')) {
+                const prevSettings = loadState().settings;
+                const fresh = createEmptyState();
+                fresh.settings = prevSettings;
+                saveState(fresh);
+                updateControlHub();
+                renderProgressModalContent(true);
+            }
+        });
+
+        backdrop.querySelectorAll('.cp-filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                modalFilter = btn.getAttribute('data-filter') || 'all';
+                renderProgressModalContent(false);
+            });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && backdrop.classList.contains('open')) {
+                closeProgressModal();
+            }
+        });
+    }
+
+    function openProgressModal() {
+        ensureProgressModal();
+        const state = loadState();
+        if (!modalSelectedUnitId && state.lastVisited) {
+            modalSelectedUnitId = state.lastVisited.unitId;
+        }
+        const backdrop = document.getElementById('cp-progress-modal-backdrop');
+        backdrop.classList.add('open');
+        renderProgressModalContent(true);
+    }
+
+    function closeProgressModal() {
+        const backdrop = document.getElementById('cp-progress-modal-backdrop');
+        if (backdrop) backdrop.classList.remove('open');
+        modalHoveredUnitId = null;
+    }
+
+    function renderCenterHub(stats, focusedUnitId) {
+        const waveFill = document.getElementById('cp-center-wave-fill');
+        const centerContent = document.getElementById('cp-center-content');
+        if (!waveFill || !centerContent) return;
+
+        if (focusedUnitId) {
+            const uStat = stats.unitStats.find(s => s.unit.id === focusedUnitId);
+            if (uStat) {
+                const visualPct = uStat.percent === 0 ? 0 : Math.max(12, uStat.percent);
+                waveFill.style.setProperty('--cp-center-pct', visualPct + '%');
+                centerContent.innerHTML = `
+                    <span style="font-size:0.72rem; font-weight:900; color:#0284c7; background:rgba(224,242,254,0.92); padding:2px 9px; border-radius:9999px;">
+                        ${uStat.unit.shortLabel}
+                    </span>
+                    <span style="font-size:2rem; font-weight:900; color:#065f46; line-height:1.05; margin-top:2px; text-shadow:0 1px 6px rgba(255,255,255,0.9);">
+                        ${uStat.percent}%
+                    </span>
+                    <span style="font-size:0.7rem; font-weight:800; color:#334155; line-height:1.2; max-width:144px; text-shadow:0 1px 4px rgba(255,255,255,0.9);">
+                        ${uStat.learned} מתוך ${uStat.total} תתי-פרקים
+                    </span>
+                    ${uStat.review > 0 ? `<span style="font-size:0.65rem; font-weight:800; color:#b45309;">🔖 ${uStat.review} לחזרה</span>` : ''}
+                `;
+                return;
+            }
+        }
+
+        const overallVisual = stats.overallPercent === 0 ? 0 : Math.max(12, stats.overallPercent);
+        waveFill.style.setProperty('--cp-center-pct', overallVisual + '%');
+        centerContent.innerHTML = `
+            <span style="font-size:0.68rem; font-weight:900; color:#0f766e;">התקדמות כוללת</span>
+            <span style="font-size:2.1rem; font-weight:900; color:#065f46; line-height:1.05; text-shadow:0 1px 6px rgba(255,255,255,0.9);">
+                ${stats.overallPercent}%
+            </span>
+            <span style="font-size:0.72rem; font-weight:800; color:#334155; text-shadow:0 1px 4px rgba(255,255,255,0.9);">
+                ${stats.totalLearned} / ${stats.totalTabs} הושלמו
+            </span>
+        `;
+    }
+
+    function renderProgressModalContent(animateFromZero) {
+        const state = loadState();
+        const stats = computeStats(state);
+        const autoMarkToggle = document.getElementById('cp-setting-automark');
+        if (autoMarkToggle) autoMarkToggle.checked = state.settings.autoMarkOnNext;
+        const svg = document.getElementById('cp-ring-svg');
+        if (!svg) return;
+
+        const legL = document.getElementById('cp-legend-learned');
+        const legR = document.getElementById('cp-legend-review');
+        const legU = document.getElementById('cp-legend-unlearned');
+        if (legL) legL.textContent = 'נלמד: ' + stats.totalLearned;
+        if (legR) legR.textContent = 'לחזרה: ' + stats.totalReview;
+        if (legU) legU.textContent = 'לא נלמד: ' + stats.totalUnlearned;
+
+        const cx = 180, cy = 180, r = 132, labelR = 166;
+        const count = stats.unitStats.length;
+        const spanDeg = 360 / count;
+        const microGap = 1.2;
+        const drawSpan = spanDeg - microGap;
+        const arcLen = (drawSpan / 360) * (2 * Math.PI * r);
+
+        let defsHtml = `
+            <defs>
+                <linearGradient id="cp-emerald-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="50%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+            </defs>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="24"></circle>
+        `;
+
+        let segsHtml = '';
+        let dividersHtml = '';
+
+        stats.unitStats.forEach((uStat, idx) => {
+            const rawStart = idx * spanDeg;
+            const startAngle = rawStart + microGap / 2;
+            const endAngle = startAngle + drawSpan;
+            const midAngle = rawStart + spanDeg / 2;
+
+            const d = describeArc(cx, cy, r, startAngle, endAngle);
+            const hitD = describeArc(cx, cy, r, rawStart + 0.1, rawStart + spanDeg - 0.1);
+            const labelPos = polarToCartesian(cx, cy, labelR, midAngle);
+
+            const innerTick = polarToCartesian(cx, cy, r - 12.5, rawStart);
+            const outerTick = polarToCartesian(cx, cy, r + 12.5, rawStart);
+            dividersHtml += `<line x1="${innerTick.x.toFixed(1)}" y1="${innerTick.y.toFixed(1)}" x2="${outerTick.x.toFixed(1)}" y2="${outerTick.y.toFixed(1)}" stroke="rgba(255,255,255,0.88)" stroke-width="1.8" pointer-events="none"></line>`;
+
+            const targetOffset = arcLen * (1 - uStat.percent / 100);
+            const reviewRatio = uStat.total ? (uStat.review / uStat.total) : 0;
+            const reviewTargetOffset = arcLen * (1 - reviewRatio);
+            const isActive = (modalHoveredUnitId || modalSelectedUnitId) === uStat.unit.id;
+
+            segsHtml += `
+                <g class="cp-seg-group ${isActive ? 'active' : ''}" data-unit-id="${uStat.unit.id}">
+                    <path class="cp-seg-hover-halo" d="${d}"></path>
+                    <path class="cp-seg-track-tint" d="${d}"></path>
+                    ${uStat.review > 0 ? `
+                        <path class="cp-seg-review" d="${d}"
+                            stroke-dasharray="${arcLen.toFixed(2)}"
+                            stroke-dashoffset="${animateFromZero ? arcLen.toFixed(2) : reviewTargetOffset.toFixed(2)}"
+                            data-target-offset="${reviewTargetOffset.toFixed(2)}"></path>
+                    ` : ''}
+                    <path class="cp-seg-fill" d="${d}"
+                        stroke="url(#cp-emerald-grad)"
+                        stroke-dasharray="${arcLen.toFixed(2)}"
+                        stroke-dashoffset="${animateFromZero ? arcLen.toFixed(2) : targetOffset.toFixed(2)}"
+                        data-target-offset="${targetOffset.toFixed(2)}"
+                        data-arc-len="${arcLen.toFixed(2)}"
+                        style="${uStat.percent === 0 ? 'opacity:0;' : ''}"></path>
+                    <path class="cp-seg-hit" d="${hitD}"></path>
+                    <text class="cp-seg-label" x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}">
+                        ${uStat.unit.shortLabel}
+                    </text>
+                </g>
+            `;
+        });
+
+        svg.innerHTML = defsHtml + segsHtml + dividersHtml;
+
+        if (animateFromZero) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    svg.querySelectorAll('.cp-seg-fill, .cp-seg-review').forEach((pathEl, i) => {
+                        const target = pathEl.getAttribute('data-target-offset');
+                        setTimeout(() => {
+                            pathEl.style.strokeDashoffset = target;
+                        }, i * 50);
+                    });
+                });
+            });
+        }
+
+        svg.querySelectorAll('.cp-seg-group').forEach(group => {
+            const uid = group.getAttribute('data-unit-id');
+            group.addEventListener('mouseenter', function () {
+                if (modalHoveredUnitId === uid) return;
+                modalHoveredUnitId = uid;
+                renderCenterHub(stats, uid);
+                renderInspectorPanel(state, stats, uid);
+                updateActiveRingClasses(uid);
+            });
+            group.addEventListener('click', function () {
+                modalSelectedUnitId = (modalSelectedUnitId === uid) ? null : uid;
+                renderCenterHub(stats, modalSelectedUnitId);
+                renderInspectorPanel(state, stats, modalSelectedUnitId);
+                updateActiveRingClasses(modalSelectedUnitId);
+            });
+        });
+
+        svg.onmouseleave = function () {
+            modalHoveredUnitId = null;
+            renderCenterHub(stats, modalSelectedUnitId);
+            renderInspectorPanel(state, stats, modalSelectedUnitId);
+            updateActiveRingClasses(modalSelectedUnitId);
+        };
+
+        renderCenterHub(stats, modalHoveredUnitId || modalSelectedUnitId);
+        renderInspectorPanel(state, stats, modalHoveredUnitId || modalSelectedUnitId);
+    }
+
+    function updateActiveRingClasses(activeUnitId) {
+        const svg = document.getElementById('cp-ring-svg');
+        if (!svg) return;
+        svg.querySelectorAll('.cp-seg-group').forEach(g => {
+            const uid = g.getAttribute('data-unit-id');
+            g.classList.toggle('active', uid === activeUnitId);
+        });
+    }
+
+    function renderInspectorPanel(state, stats, activeUnitId) {
+        const titleEl = document.getElementById('cp-inspector-title');
+        const unitPillsEl = document.getElementById('cp-unit-pills');
+        const listEl = document.getElementById('cp-subtabs-list');
+        if (!titleEl || !unitPillsEl || !listEl) return;
+
+        document.querySelectorAll('.cp-filter-btn').forEach(btn => {
+            const f = btn.getAttribute('data-filter');
+            const isSel = f === modalFilter;
+            btn.style.background = isSel ? '#0284c7' : '#ffffff';
+            btn.style.color = isSel ? '#ffffff' : '#334155';
+        });
+
+        unitPillsEl.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.textContent = 'כל הפרקים';
+        allBtn.style.cssText = `padding:4px 10px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid ${!activeUnitId ? '#0284c7' : '#cbd5e1'}; background:${!activeUnitId ? '#e0f2fe' : '#fff'}; color:${!activeUnitId ? '#0369a1' : '#475569'};`;
+        allBtn.addEventListener('click', () => {
+            modalSelectedUnitId = null;
+            renderCenterHub(stats, null);
+            renderInspectorPanel(state, stats, null);
+            updateActiveRingClasses(null);
+        });
+        unitPillsEl.appendChild(allBtn);
+
+        stats.unitStats.forEach(uStat => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isSel = activeUnitId === uStat.unit.id;
+            btn.textContent = `${uStat.unit.shortLabel} (${uStat.percent}%)`;
+            btn.style.cssText = `padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid ${isSel ? '#10b981' : (uStat.percent === 100 ? '#6ee7b7' : '#cbd5e1')}; background:${isSel ? '#059669' : (uStat.percent === 100 ? '#ecfdf5' : '#fff')}; color:${isSel ? '#fff' : (uStat.percent === 100 ? '#047857' : '#334155')};`;
+            btn.addEventListener('click', () => {
+                modalSelectedUnitId = uStat.unit.id;
+                renderCenterHub(stats, uStat.unit.id);
+                renderInspectorPanel(state, stats, uStat.unit.id);
+                updateActiveRingClasses(uStat.unit.id);
+            });
+            unitPillsEl.appendChild(btn);
+        });
+
+        const unitsToShow = activeUnitId
+            ? stats.unitStats.filter(s => s.unit.id === activeUnitId)
+            : stats.unitStats;
+
+        if (activeUnitId && unitsToShow[0]) {
+            titleEl.textContent = unitsToShow[0].unit.title;
+        } else {
+            titleEl.textContent = 'כל פרקי הקורס (' + stats.totalLearned + '/' + stats.totalTabs + ' הושלמו)';
+        }
+
+        listEl.innerHTML = '';
+        let shownCount = 0;
+
+        unitsToShow.forEach(uStat => {
+            const matchingTabs = uStat.unit.tabs.filter(tab => {
+                const st = getTabStatus(state, uStat.unit.id, tab.id);
+                if (modalFilter === 'all') return true;
+                return st === modalFilter;
+            });
+
+            if (matchingTabs.length === 0) return;
+
+            if (!activeUnitId) {
+                const groupHeader = document.createElement('div');
+                groupHeader.style.cssText = 'font-size:0.72rem; font-weight:900; color:#0369a1; margin-top:6px; padding:2px 4px; display:flex; justify-content:space-between;';
+                groupHeader.innerHTML = `<span>${uStat.unit.title}</span><span>${uStat.learned}/${uStat.total}</span>`;
+                listEl.appendChild(groupHeader);
+            }
+
+            matchingTabs.forEach(tab => {
+                shownCount++;
+                const st = getTabStatus(state, uStat.unit.id, tab.id);
+                const row = document.createElement('div');
+                row.className = 'cp-subtab-row' + (st === 'learned' ? ' st-learned' : (st === 'review' ? ' st-review' : ''));
+
+                const statusBadge = st === 'learned'
+                    ? '<span style="font-size:0.68rem; font-weight:900; color:#047857; background:rgba(16,185,129,0.16); padding:2px 8px; border-radius:9999px;">✓ נלמד</span>'
+                    : st === 'review'
+                        ? '<span style="font-size:0.68rem; font-weight:900; color:#b45309; background:rgba(245,158,11,0.18); padding:2px 8px; border-radius:9999px;">🔖 לחזרה</span>'
+                        : '<span style="font-size:0.68rem; font-weight:800; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:9999px;">○ לא נלמד</span>';
+
+                row.innerHTML = `
+                    <a href="${uStat.unit.file}#${tab.id}" style="flex:1; min-width:0; text-decoration:none; color:#0f172a; font-size:0.78rem; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="מעבר אל ${tab.label}">
+                        ${tab.label}
+                    </a>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <button type="button" class="cp-quick-cycle-btn" title="לחיצה להחלפת סטטוס (נלמד / לחזרה / לא נלמד)"
+                            style="border:none; background:transparent; cursor:pointer; padding:0;">
+                            ${statusBadge}
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('.cp-quick-cycle-btn').addEventListener('click', function () {
+                    const next = st === 'unlearned' ? 'learned' : (st === 'learned' ? 'review' : 'unlearned');
+                    setTabStatus(uStat.unit.id, tab.id, next);
+                    updateControlHub();
+                    renderProgressModalContent(false);
+                });
+
+                listEl.appendChild(row);
+            });
+        });
+
+        if (shownCount === 0) {
+            listEl.innerHTML = `
+                <div style="text-align:center; padding:1.75rem 1rem; color:#64748b; font-size:0.8rem; font-weight:700; background:rgba(255,255,255,0.7); border-radius:14px; border:1px dashed #cbd5e1;">
+                    אין תתי-פרקים תחת סינון זה כרגע.
+                </div>
+            `;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Chapter Pages (1.html - 7.html): Sidebar Tints + Footer 3-State Bar
+    // -------------------------------------------------------------------------
+    function refreshChapterUI(unit) {
+        const state = loadState();
+
+        let unitLearned = 0;
+        let unitReview = 0;
+        unit.tabs.forEach(tab => {
+            const st = getTabStatus(state, unit.id, tab.id);
+            if (st === 'learned') unitLearned++;
+            else if (st === 'review') unitReview++;
+
+            const btn = document.getElementById('btn-' + tab.id)
+                || document.getElementById('nav-' + tab.id)
+                || document.querySelector('aside button[onclick*="showTab(\'' + tab.id + '\')"], aside button[onclick*="switchTab(\'' + tab.id + '\')"], aside button[data-tab="' + tab.id + '"]');
+            if (!btn) return;
+
+            btn.classList.remove('cp-nav-learned', 'cp-nav-review');
+            let badge = btn.querySelector('.cp-nav-badge');
+            if (badge) badge.remove();
+
+            if (st === 'learned') {
+                btn.classList.add('cp-nav-learned');
+                badge = document.createElement('span');
+                badge.className = 'cp-nav-badge cp-nav-badge-learned';
+                badge.textContent = '✓';
+                badge.title = 'פרק זה סומן כנלמד';
+                btn.appendChild(badge);
+            } else if (st === 'review') {
+                btn.classList.add('cp-nav-review');
+                badge = document.createElement('span');
+                badge.className = 'cp-nav-badge cp-nav-badge-review';
+                badge.textContent = '🔖';
+                badge.title = 'פרק זה סומן לחזרה בהמשך';
+                btn.appendChild(badge);
+            }
+        });
+
+        const barFill = document.getElementById('cp-sidebar-progress-fill');
+        const barText = document.getElementById('cp-sidebar-progress-text');
+        if (barFill && barText) {
+            const pct = unit.tabs.length ? Math.round((unitLearned / unit.tabs.length) * 100) : 0;
+            barFill.style.width = pct + '%';
+            barText.textContent = `${unitLearned}/${unit.tabs.length} נלמדו (${pct}%)` + (unitReview > 0 ? ` • ${unitReview} לחזרה` : '');
+        }
+
+        document.querySelectorAll('.cp-status-bar[data-tab-id]').forEach(bar => {
+            const tabId = bar.getAttribute('data-tab-id');
+            const st = getTabStatus(state, unit.id, tabId);
+            bar.querySelectorAll('.cp-status-btn').forEach(btn => {
+                const val = btn.getAttribute('data-status');
+                btn.classList.remove('active-learned', 'active-review', 'active-unlearned');
+                if (val === st) {
+                    btn.classList.add('active-' + st);
+                    btn.setAttribute('aria-pressed', 'true');
+                } else {
+                    btn.setAttribute('aria-pressed', 'false');
+                }
+            });
+        });
+    }
+
+    function createStatusBarElement(unit, tabId) {
+        const bar = document.createElement('div');
+        bar.className = 'cp-status-bar';
+        bar.setAttribute('data-tab-id', tabId);
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'סטטוס למידת הפרק');
+
+        const options = [
+            { value: 'learned', icon: '✓', label: 'נלמד' },
+            { value: 'review', icon: '🔖', label: 'לחזרה בהמשך' },
+            { value: 'unlearned', icon: '○', label: 'לא נלמד' }
+        ];
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cp-status-btn';
+            btn.setAttribute('data-status', opt.value);
+            btn.innerHTML = `<span>${opt.icon}</span><span>${opt.label}</span>`;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setTabStatus(unit.id, tabId, opt.value);
+                // Unconditionally hide any redundant outer prevTab()/nextTab() bar sitting outside sections in <main>
+        // (e.g. Linear 1 ch.9 / Infi 1 ch.6) when per-section standardized footers are present!
+        const mainForOuter = document.querySelector('main');
+        if (mainForOuter && mainForOuter.querySelector('.cp-status-bar')) {
+            mainForOuter.querySelectorAll('button[onclick*="prevTab("], button[onclick*="nextTab("]').forEach(gBtn => {
+                if (!gBtn.closest('section, .tab-content, aside')) {
+                    const gBar = gBtn.parentElement;
+                    if (gBar && !gBar.classList.contains('cp-fallback-nav-footer') && !gBar.querySelector('.cp-status-bar')) {
+                        gBar.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            });
+        }
+        // Also hook the sidebar "לפרק הבא" link to auto-mark the currently active tab if untouched
+        const nextChapterLink = document.getElementById('next-chapter');
+        if (nextChapterLink && !nextChapterLink.dataset.cpNextHooked) {
+            nextChapterLink.dataset.cpNextHooked = '1';
+            nextChapterLink.addEventListener('click', function () {
+                const activeSec = document.querySelector('section.tab-content.active, .tab-content.active');
+                if (activeSec && activeSec.id) {
+                    autoMarkTabIfUntouched(unit.id, activeSec.id);
+                }
+            }, true);
+        }
+
+        refreshChapterUI(unit);
+            });
+            bar.appendChild(btn);
+        });
+
+        return bar;
+    }
+
+    function injectChapterControls(unit) {
+        const navGroup = document.getElementById('sidebar-group-part-1');
+        if (navGroup && !document.getElementById('cp-sidebar-unit-progress')) {
+            const card = document.createElement('div');
+            card.id = 'cp-sidebar-unit-progress';
+            card.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+                    <span style="font-size:0.68rem; font-weight:900; color:#065f46;">📈 התקדמות ביחידה</span>
+                    <span id="cp-sidebar-progress-text" style="font-size:0.66rem; font-weight:800; color:#0f766e;">0/${unit.tabs.length} נלמדו</span>
+                </div>
+                <div style="width:100%; height:6px; border-radius:9999px; background:#e2e8f0; overflow:hidden;">
+                    <div id="cp-sidebar-progress-fill" style="height:100%; width:0%; border-radius:9999px; background:linear-gradient(90deg,#10b981,#34d399); transition:width 0.45s cubic-bezier(0.22,1,0.36,1);"></div>
+                </div>
+            `;
+            navGroup.parentNode.insertBefore(card, navGroup);
+        }
+
+        const currentUnitIdx = COURSE_CONFIG.units.findIndex(u => u.id === unit.id);
+
+        function extractTabShortNum(tabObj, fallbackIdx) {
+            if (!tabObj) return '';
+            const lbl = String(tabObj.label || '');
+            const decMatch = lbl.match(/(?:^|[^\d.])(\d{1,2}\.\d{1,2})(?!\d)/);
+            if (decMatch) return decMatch[1];
+            const simpleMatch = lbl.match(/(?:^|[^\d.])(\d{1,2})\.(?:\s|$)/);
+            if (simpleMatch) {
+                return /^\d+$/.test(String(unit.id)) ? (unit.id + '.' + simpleMatch[1]) : simpleMatch[1];
+            }
+            if (/^\d+$/.test(String(unit.id))) {
+                return unit.id + '.' + (fallbackIdx + 1);
+            }
+            return String(fallbackIdx + 1);
+        }
+
+        function resolveTargetInfo(ctrl, tabIdx) {
+            if (!ctrl) return { dir: null, num: '' };
+            const oc = ctrl.getAttribute('onclick') || '';
+            const href = ctrl.getAttribute('href') || '';
+            const txt = (ctrl.textContent || '').replace(/\s+/g, ' ').trim();
+
+            let dir = null;
+            let num = '';
+
+            // 1. Explicit text / arrow / relative handler cues
+            const txtNext = ctrl.classList.contains('nav-btn-next') || /הבא|להבא|לחלק הבא|לפרק הבא|המשך ל|למעבר ל|קדימה/.test(txt) || /nextTab\(|stepSubChapter\(\s*1\s*\)/.test(oc);
+            const txtPrev = ctrl.classList.contains('nav-btn-prev') || /הקודם|קודם|חזרה ל|לחזרה ל|תחילת הפרק|אחורה/.test(txt) || /prevTab\(|stepSubChapter\(\s*-1\s*\)/.test(oc);
+
+            if (txtNext && !txtPrev) dir = 'next';
+            else if (txtPrev && !txtNext) dir = 'prev';
+
+            // 2. Direct tab jump via showTab('id') or switchTab('id')
+            const tabCall = oc.match(/(?:showTab|switchTab)\(\s*['"]([^'"]+)['"]\s*\)/);
+            if (tabCall) {
+                const targetId = tabCall[1];
+                const idx = unit.tabs.findIndex(t => t.id === targetId);
+                if (idx !== -1) {
+                    num = extractTabShortNum(unit.tabs[idx], idx);
+                    if (!dir && idx !== tabIdx) {
+                        dir = idx > tabIdx ? 'next' : 'prev';
+                    }
+                }
+            }
+
+            // 3. Relative tab handlers
+            if (!num && /prevTab\(|stepSubChapter\(\s*-1\s*\)/.test(oc)) {
+                const prevIdx = tabIdx > 0 ? tabIdx - 1 : -1;
+                num = prevIdx >= 0 ? extractTabShortNum(unit.tabs[prevIdx], prevIdx) : '';
+                dir = 'prev';
+            }
+            if (!num && /nextTab\(|stepSubChapter\(\s*1\s*\)/.test(oc)) {
+                const nextIdx = tabIdx < unit.tabs.length - 1 ? tabIdx + 1 : -1;
+                num = nextIdx >= 0 ? extractTabShortNum(unit.tabs[nextIdx], nextIdx) : '';
+                dir = 'next';
+            }
+
+            // 4. Cross-unit link (e.g. href="2.html" or onclick="...('chapter_2.html')")
+            if (!num) {
+                const fileMatch = (href || oc).match(/([a-zA-Z0-9_\-]+\.html)/i);
+                if (fileMatch) {
+                    const fname = fileMatch[1].toLowerCase();
+                    if (fname !== 'index.html') {
+                        const targetUnitIdx = COURSE_CONFIG.units.findIndex(u => u.file.toLowerCase() === fname);
+                        if (targetUnitIdx !== -1) {
+                            num = String(COURSE_CONFIG.units[targetUnitIdx].id);
+                            if (!dir && currentUnitIdx !== -1 && targetUnitIdx !== currentUnitIdx) {
+                                dir = targetUnitIdx > currentUnitIdx ? 'next' : 'prev';
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5. Arrow character fallback (RTL: ← is Next, → is Prev)
+            if (!dir) {
+                if (/←/.test(txt) && !/→/.test(txt)) dir = 'next';
+                else if (/→/.test(txt) && !/←/.test(txt)) dir = 'prev';
+            }
+
+            if (ctrl.disabled) num = '';
+            return { dir, num };
+        }
+
+        function standardizeButtonText(ctrl, isNext, numStr) {
+            if (!ctrl || ctrl.dataset.cpLabelStd) return;
+            ctrl.dataset.cpLabelStd = '1';
+
+            const origText = (ctrl.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!ctrl.getAttribute('title') && origText) {
+                ctrl.setAttribute('title', origText);
+            }
+
+            const bgOverlay = ctrl.querySelector('.silver-blue-waves-bg, .silver-waves-bg');
+            const bgHtml = bgOverlay ? bgOverlay.outerHTML : '';
+
+            const label = (isNext ? 'לפרק הבא' : 'לפרק הקודם') + (numStr ? (' (' + numStr + ')') : '');
+            if (isNext) {
+                ctrl.innerHTML = bgHtml + '<span class="relative z-10">' + label + '</span><span class="relative z-10 font-mono" style="margin-right:4px;">←</span>';
+            } else {
+                ctrl.innerHTML = bgHtml + '<span class="relative z-10 font-mono" style="margin-left:4px;">→</span><span class="relative z-10">' + label + '</span>';
+            }
+            ctrl.style.whiteSpace = 'nowrap';
+            ctrl.style.flexShrink = '0';
+        }
+
+        unit.tabs.forEach((tab, tabIdx) => {
+            const section = (tab.id === 'main') ? (document.querySelector('main') || document.body) : (document.getElementById(tab.id) || document.getElementById('tab-' + tab.id));
+            if (!section) return;
+
+            const candidateFooters = new Set();
+            // 1. Explicit semantic footer classes/attributes used across Open University courses
+            section.querySelectorAll('[data-nav-footer], .subchapter-nav-bar, .subchapter-nav-row, .sub-nav-footer, .chapter-sub-nav').forEach(el => candidateFooters.add(el));
+
+            // 2. Flex/grid containers holding Prev/Next navigation buttons (not inside top header cards)
+            const navBtnSelector = 'button[onclick*="showTab("], button[onclick*="switchTab("], button[onclick*="prevTab("], button[onclick*="nextTab("], button[onclick*="stepSubChapter("], button.nav-btn-prev, button.nav-btn-next, a.nav-btn-prev, a.nav-btn-next, a[href$=".html"]';
+            section.querySelectorAll(navBtnSelector).forEach(btn => {
+                const txt = (btn.textContent || '').trim();
+                const oc = (btn.getAttribute('onclick') || '');
+                const isPrevNextBtn = btn.classList.contains('nav-btn-prev') || btn.classList.contains('nav-btn-next') || /הקודם|קודם|הבא|להבא|לחלק הבא|לפרק הבא|תחילת הפרק|ראשית הפרק|ליחידה|המשך ל|למעבר ל|חזרה ל|לחזרה ל|←|→/.test(txt)
+                    || /prevTab\(|nextTab\(|stepSubChapter\(/.test(oc);
+                if (!isPrevNextBtn) return;
+
+                const parent = btn.parentElement;
+                if (!parent || parent === section) return;
+                // Skip top header cards that contain headings (h1/h2/h3)
+                if (parent.querySelector('h1, h2, h3')) return;
+
+                const cls = parent.className || '';
+                const computedDisp = window.getComputedStyle ? window.getComputedStyle(parent).display : '';
+                const isLayoutBar = cls.includes('flex') || cls.includes('grid') || cls.includes('subchapter-nav') || cls.includes('sub-nav-footer') || computedDisp === 'flex' || computedDisp === 'grid';
+                const hasFooterCue = cls.includes('justify-between') || cls.includes('justify-end') || cls.includes('mt-4') || cls.includes('mt-6') || cls.includes('mt-8') || cls.includes('mt-10') || cls.includes('mt-12') || cls.includes('pt-4') || cls.includes('pt-5') || cls.includes('pt-6') || cls.includes('subchapter-nav') || cls.includes('sub-nav-footer') || cls.includes('border-t');
+                if (isLayoutBar && hasFooterCue) {
+                    candidateFooters.add(parent);
+                }
+            });
+
+            // Remove nested inner button-group divs if their parent footer is already in candidateFooters
+            const filteredFooters = Array.from(candidateFooters).filter(el => {
+                let p = el.parentElement;
+                while (p && p !== section) {
+                    if (candidateFooters.has(p)) return false;
+                    p = p.parentElement;
+                }
+                return true;
+            });
+
+            if (filteredFooters.length > 0) {
+                filteredFooters.forEach(footer => {
+                    if (footer.querySelector('.cp-status-bar')) return;
+
+                    const rawControls = Array.from(footer.querySelectorAll('button, a')).filter(el => {
+                        if (el.classList.contains('cp-status-btn')) return false;
+                        const txt = (el.textContent || '').trim();
+                        const href = (el.getAttribute('href') || '').toLowerCase();
+                        // Keep home/index buttons untouched
+                        if (/תפריט ראשי|אינדקס הקורס/.test(txt) || (href === 'index.html' && /🏠/.test(txt))) return false;
+                        return true;
+                    });
+
+                    let prevCtrl = null, prevNum = '';
+                    let nextCtrl = null, nextNum = '';
+                    const unclassified = [];
+
+                    rawControls.forEach(ctrl => {
+                        const info = resolveTargetInfo(ctrl, tabIdx);
+                        if (info.dir === 'next' && !nextCtrl) {
+                            nextCtrl = ctrl;
+                            nextNum = info.num;
+                        } else if (info.dir === 'prev' && !prevCtrl) {
+                            prevCtrl = ctrl;
+                            prevNum = info.num;
+                        } else {
+                            unclassified.push({ ctrl, info });
+                        }
+                    });
+
+                    // 2-button deduction: if one direction was identified and 1 control remains, assign it the opposite direction
+                    if (unclassified.length === 1) {
+                        const rem = unclassified[0];
+                        if (prevCtrl && !nextCtrl) {
+                            nextCtrl = rem.ctrl;
+                            nextNum = rem.info.num || (tabIdx < unit.tabs.length - 1 ? extractTabShortNum(unit.tabs[tabIdx + 1], tabIdx + 1) : '');
+                        } else if (nextCtrl && !prevCtrl) {
+                            prevCtrl = rem.ctrl;
+                            prevNum = rem.info.num || (tabIdx > 0 ? extractTabShortNum(unit.tabs[tabIdx - 1], tabIdx - 1) : '');
+                        }
+                    }
+
+                    // Fallback adjacent numbers if enabled control still had empty num
+                    if (prevCtrl && !prevCtrl.disabled && !prevNum && tabIdx > 0) {
+                        const href = (prevCtrl.getAttribute('href') || '').toLowerCase();
+                        if (href !== 'index.html') prevNum = extractTabShortNum(unit.tabs[tabIdx - 1], tabIdx - 1);
+                    }
+                    if (nextCtrl && !nextCtrl.disabled && !nextNum && tabIdx < unit.tabs.length - 1) {
+                        const href = (nextCtrl.getAttribute('href') || '').toLowerCase();
+                        if (href !== 'index.html') nextNum = extractTabShortNum(unit.tabs[tabIdx + 1], tabIdx + 1);
+                    }
+
+                    // Clean up static span children (keep disabled "תחילת הפרק", hide redundant verbose middle spans)
+                    Array.from(footer.children).forEach(child => {
+                        if (child.tagName === 'SPAN') {
+                            const sTxt = (child.textContent || '').trim();
+                            if (/תחילת הפרק/.test(sTxt)) {
+                                child.textContent = '→ לפרק הקודם';
+                                child.style.whiteSpace = 'nowrap';
+                            } else {
+                                child.style.display = 'none';
+                            }
+                        }
+                    });
+
+                    if (prevCtrl) {
+                        standardizeButtonText(prevCtrl, false, prevNum);
+                    }
+                    if (nextCtrl) {
+                        standardizeButtonText(nextCtrl, true, nextNum);
+                        if (!nextCtrl.dataset.cpNextHooked) {
+                            nextCtrl.dataset.cpNextHooked = '1';
+                            nextCtrl.addEventListener('click', function () {
+                                if (autoMarkTabIfUntouched(unit.id, tab.id)) {
+                                    refreshChapterUI(unit);
+                                }
+                            }, true);
+                        }
+                    }
+
+                    // Build mathematically centered 3-column grid: [Prev] | [Status Bar] | [Next]
+                    const prevSlot = document.createElement('div');
+                    prevSlot.className = 'cp-footer-slot-prev';
+                    const centerSlot = document.createElement('div');
+                    centerSlot.className = 'cp-footer-slot-center';
+                    const nextSlot = document.createElement('div');
+                    nextSlot.className = 'cp-footer-slot-next';
+
+                    let prevTopChild = null;
+                    if (prevCtrl) {
+                        let cur = prevCtrl;
+                        while (cur && cur.parentElement !== footer) cur = cur.parentElement;
+                        prevTopChild = cur;
+                    }
+                    let nextTopChild = null;
+                    if (nextCtrl) {
+                        let cur = nextCtrl;
+                        while (cur && cur.parentElement !== footer) cur = cur.parentElement;
+                        nextTopChild = cur;
+                    }
+
+                    // Move original Prev/Next controls into their symmetric slots (preserving exact styling & events!)
+                    if (prevTopChild && prevTopChild !== nextTopChild) {
+                        prevSlot.appendChild(prevTopChild);
+                    } else if (prevCtrl) {
+                        prevSlot.appendChild(prevCtrl);
+                    } else {
+                        const phPrev = document.createElement('button');
+                        phPrev.type = 'button';
+                        phPrev.disabled = true;
+                        phPrev.className = 'cp-nav-placeholder';
+                        phPrev.innerHTML = '<span style="font-family:monospace;">→</span><span>לפרק הקודם</span>';
+                        prevSlot.appendChild(phPrev);
+                    }
+
+                    centerSlot.appendChild(createStatusBarElement(unit, tab.id));
+
+                    if (nextTopChild && nextTopChild !== prevTopChild) {
+                        nextSlot.appendChild(nextTopChild);
+                    } else if (nextCtrl) {
+                        nextSlot.appendChild(nextCtrl);
+                    } else {
+                        const phNext = document.createElement('button');
+                        phNext.type = 'button';
+                        phNext.disabled = true;
+                        phNext.className = 'cp-nav-placeholder';
+                        phNext.innerHTML = '<span>לפרק הבא</span><span style="font-family:monospace;">←</span>';
+                        nextSlot.appendChild(phNext);
+                    }
+
+                    // Hide any leftover empty spacer divs / redundant text spans so only the 3 grid slots participate
+                    Array.from(footer.children).forEach(ch => {
+                        if (ch !== prevSlot && ch !== centerSlot && ch !== nextSlot) {
+                            ch.style.setProperty('display', 'none', 'important');
+                        }
+                    });
+
+                    footer.classList.add('cp-footer-grid');
+                    footer.appendChild(prevSlot);
+                    footer.appendChild(centerSlot);
+                    footer.appendChild(nextSlot);
+                });
+            } else {
+                // Chapter section genuinely has NO bottom nav bar (e.g. Infi 1 chapter 6):
+                // Build a complete single-row bar!
+                if (!section.querySelector('.cp-status-bar')) {
+                    const tabFn = typeof window.showTab === 'function' ? window.showTab : (typeof window.switchTab === 'function' ? window.switchTab : null);
+                    const prevTabObj = tabIdx > 0 ? unit.tabs[tabIdx - 1] : null;
+                    const nextTabObj = tabIdx < unit.tabs.length - 1 ? unit.tabs[tabIdx + 1] : null;
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'cp-fallback-nav-footer cp-footer-grid';
+                    wrapper.style.cssText = 'margin-top:1.5rem; margin-bottom:1.5rem; padding:0.8rem 1.1rem; border-radius:1.15rem; background:linear-gradient(135deg, rgba(224,242,254,0.85) 0%, rgba(240,249,255,0.95) 100%); border:1.5px solid rgba(125,211,252,0.85); box-shadow:0 3px 12px rgba(2,132,199,0.08); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;';
+
+                    if (unit.tabs.length > 1 && tabFn) {
+                        const prevNum = prevTabObj ? extractTabShortNum(prevTabObj, tabIdx - 1) : '';
+                        const nextNum = nextTabObj ? extractTabShortNum(nextTabObj, tabIdx + 1) : '';
+
+                        const prevBtn = document.createElement('button');
+                        prevBtn.type = 'button';
+                        prevBtn.innerHTML = '<span style="font-family:monospace;">→</span><span>לפרק הקודם' + (prevNum ? (' (' + prevNum + ')') : '') + '</span>';
+                        prevBtn.style.cssText = 'display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:9999px; border:1.5px solid #7dd3fc; background:#ffffff; color:#0c4a6e; font-size:0.78rem; font-weight:800; white-space:nowrap; cursor:' + (prevTabObj ? 'pointer' : 'not-allowed') + '; opacity:' + (prevTabObj ? '1' : '0.4') + ';';
+                        if (prevTabObj) {
+                            prevBtn.title = prevTabObj.label;
+                            prevBtn.addEventListener('click', () => tabFn(prevTabObj.id));
+                        } else {
+                            prevBtn.disabled = true;
+                        }
+
+                        const nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.innerHTML = '<span>לפרק הבא' + (nextNum ? (' (' + nextNum + ')') : '') + '</span><span style="font-family:monospace;">←</span>';
+                        nextBtn.style.cssText = 'display:inline-flex; align-items:center; gap:6px; padding:7px 16px; border-radius:9999px; border:1.5px solid #0284c7; background:linear-gradient(135deg,#0284c7,#2563eb); color:#ffffff; font-size:0.78rem; font-weight:900; white-space:nowrap; box-shadow:0 3px 10px rgba(2,132,199,0.28); cursor:' + (nextTabObj ? 'pointer' : 'not-allowed') + '; opacity:' + (nextTabObj ? '1' : '0.4') + ';';
+                        if (nextTabObj) {
+                            nextBtn.title = nextTabObj.label;
+                            nextBtn.addEventListener('click', () => {
+                                if (autoMarkTabIfUntouched(unit.id, tab.id)) {
+                                    refreshChapterUI(unit);
+                                }
+                                tabFn(nextTabObj.id);
+                            });
+                        } else {
+                            nextBtn.disabled = true;
+                        }
+
+                        prevBtn.style.justifySelf = 'start';
+                        const cBar = createStatusBarElement(unit, tab.id); cBar.style.justifySelf = 'center';
+                        nextBtn.style.justifySelf = 'end';
+                        wrapper.appendChild(prevBtn);
+                        wrapper.appendChild(cBar);
+                        wrapper.appendChild(nextBtn);
+                    } else {
+                        wrapper.style.justifyContent = 'center';
+                        wrapper.appendChild(createStatusBarElement(unit, tab.id));
+                    }
+
+                    section.appendChild(wrapper);
+                    // Hide any redundant shared outer prevTab/nextTab footer bar sitting outside sections in <main>
+                    const mainEl = document.querySelector('main');
+                    if (mainEl) {
+                        mainEl.querySelectorAll('button[onclick*="prevTab("], button[onclick*="nextTab("]').forEach(gBtn => {
+                            if (!gBtn.closest('section, .tab-content, aside')) {
+                                const gBar = gBtn.parentElement;
+                                if (gBar && !gBar.classList.contains('cp-fallback-nav-footer') && !gBar.querySelector('.cp-status-bar')) {
+                                    gBar.style.display = 'none';
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        });
+
+        // Unconditionally hide any redundant outer prevTab()/nextTab() bar sitting outside sections in <main>
+        // (e.g. Linear 1 ch.9 / Infi 1 ch.6) when per-section standardized footers are present!
+        const mainForOuter = document.querySelector('main');
+        if (mainForOuter && mainForOuter.querySelector('.cp-status-bar')) {
+            mainForOuter.querySelectorAll('button[onclick*="prevTab("], button[onclick*="nextTab("]').forEach(gBtn => {
+                if (!gBtn.closest('section, .tab-content, aside')) {
+                    const gBar = gBtn.parentElement;
+                    if (gBar && !gBar.classList.contains('cp-fallback-nav-footer') && !gBar.querySelector('.cp-status-bar')) {
+                        gBar.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            });
+        }
+        // Also hook the sidebar "לפרק הבא" link to auto-mark the currently active tab if untouched
+        const nextChapterLink = document.getElementById('next-chapter');
+        if (nextChapterLink && !nextChapterLink.dataset.cpNextHooked) {
+            nextChapterLink.dataset.cpNextHooked = '1';
+            nextChapterLink.addEventListener('click', function () {
+                const activeSec = document.querySelector('section.tab-content.active, .tab-content.active');
+                if (activeSec && activeSec.id) {
+                    autoMarkTabIfUntouched(unit.id, activeSec.id);
+                }
+            }, true);
+        }
+
+        refreshChapterUI(unit);
+    }
+
+    function hookChapterNavigation(unit) {
+        if (typeof window.showTab === 'function' && !window.showTab.__cpWrapped) {
+            const origShowTab = window.showTab;
+            const wrapped = function (tabId) {
+                const res = origShowTab.apply(this, arguments);
+                if (tabId) {
+                    recordLastVisited(unit.id, tabId);
+                    try {
+                        if (window.history && window.history.replaceState) {
+                            window.history.replaceState(null, '', '#' + tabId);
+                        }
+                    } catch (e) { }
+                }
+                return res;
+            };
+            wrapped.__cpWrapped = true;
+            window.showTab = wrapped;
+        }
+
+        const hash = (window.location.hash || '').replace(/^#/, '');
+        if (hash && unit.tabs.some(t => t.id === hash) && typeof window.showTab === 'function') {
+            setTimeout(() => {
+                window.showTab(hash);
+            }, 30);
+        } else {
+            const activeSection = document.querySelector('section.tab-content.active');
+            const initialTabId = (activeSection && activeSection.id) ? activeSection.id : unit.tabs[0].id;
+            recordLastVisited(unit.id, initialTabId);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Initialization & Cross-Tab Synchronization
+    // -------------------------------------------------------------------------
+    function initSidebarFlapAlignment() {
+        const btn = document.getElementById('sidebar-toggle-btn');
+        const aside = document.querySelector('aside');
+        if (!btn || !aside) return;
+
+        function sync() {
+            const collapsed = document.body.classList.contains('sidebar-collapsed') || aside.classList.contains('collapsed');
+            if (collapsed) {
+                btn.style.setProperty('right', '0px', 'important');
+                return;
+            }
+            const rect = aside.getBoundingClientRect();
+            const w = Math.round(rect.width);
+            if (w > 40) {
+                btn.style.setProperty('right', w + 'px', 'important');
+            }
+        }
+
+        sync();
+        setTimeout(sync, 120);
+        window.addEventListener('resize', sync);
+
+        try {
+            const mo = new MutationObserver(sync);
+            mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            mo.observe(aside, { attributes: true, attributeFilter: ['class', 'style'] });
+        } catch (e) { }
+
+        try {
+            if (typeof ResizeObserver === 'function') {
+                const ro = new ResizeObserver(sync);
+                ro.observe(aside);
+            }
+        } catch (e) { }
+    }
+    function initDOM() {
+        updateThemeIcon();
+        injectStyles();
+
+        const currentUnit = getCurrentUnit();
+        if (currentUnit) {
+            hookChapterNavigation(currentUnit);
+            // Defer footer & sidebar flap alignment by one tick so body-end scripts (chapter-nav.js, PL toggleBtn) finish first!
+            setTimeout(function () {
+                initSidebarFlapAlignment();
+                injectChapterControls(currentUnit);
+            }, 0);
+        } else if (isIndexPage()) {
+            renderControlHub();
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDOM);
+    } else {
+        initDOM();
+    }
+
     window.addEventListener('storage', function (e) {
         if (e.key === 'site-theme') {
             currentTheme = e.newValue || 'normal';
             applyTheme();
+        } else if (e.key === STORAGE_KEY) {
+            const currentUnit = getCurrentUnit();
+            if (currentUnit) {
+                refreshChapterUI(currentUnit);
+            } else if (isIndexPage()) {
+                updateControlHub();
+                const backdrop = document.getElementById('cp-progress-modal-backdrop');
+                if (backdrop && backdrop.classList.contains('open')) {
+                    renderProgressModalContent(false);
+                }
+            }
         }
     });
+
+    window.CourseProgressTracker = {
+        config: COURSE_CONFIG,
+        getState: loadState,
+        getStats: () => computeStats(loadState()),
+        setTabStatus,
+        openProgressModal
+    };
 })();

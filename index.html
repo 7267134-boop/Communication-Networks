@@ -581,10 +581,10 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d9488'%3E%3Cpath d='M17 16h-4v-3h1a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1v3H7a2 2 0 0 0-2 2v2H3v2h6v-2H7v-2h4v-3h2v3h4v2h-2v2h6v-2h-2v-2a2 2 0 0 0-2-2zM10 5h4v6h-4V5z'/%3E%3C/svg%3E">
 </head>
 
-<body class="antialiased min-h-screen flex flex-col selection:bg-sky-200 text-slate-800 overflow-x-hidden">
+<body class="relative antialiased min-h-screen flex flex-col selection:bg-sky-200 text-slate-800 overflow-x-hidden">
     <!-- Theme Toggle Button (Day / Night / Reading Mode) -->
     <button id="theme-toggle-btn" onclick="toggleTheme()" title="החלף ערכת נושא (רגיל -> כהה -> קריאה)"
-        class="fixed top-2.5 right-2.5 sm:top-5 sm:right-5 z-50 w-10 h-10 sm:w-12 sm:h-12 p-2 sm:p-3 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-2xl shadow-lg transition-all duration-300 hover:scale-110 border border-slate-300/60 bg-white/70 sm:bg-white/40 backdrop-blur-md text-slate-800"
+        class="absolute top-2.5 right-2.5 sm:top-5 sm:right-5 z-50 w-10 h-10 sm:w-12 sm:h-12 p-2 sm:p-3 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-2xl shadow-lg transition-all duration-300 hover:scale-110 border border-slate-300/60 bg-white/70 sm:bg-white/40 backdrop-blur-md text-slate-800"
         style="box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);">
         ☀️
     </button>
@@ -594,7 +594,7 @@
     <!-- TOP-LEFT: SPINNING GLASSMORPHISM "OTHER COURSES" PORTAL BUTTON             -->
     <!-- ========================================================================= -->
     <a href="https://all-the-courses.pages.dev/" title="מעבר לפורטל כל הקורסים האקדמיים"
-        class="fixed top-2.5 left-2.5 sm:top-5 sm:left-5 z-50 group block bg-transparent rounded-full p-[2.5px] sm:p-[3px] transition-all duration-500 hover:shadow-2xl hover:shadow-sky-400/40 hover:-translate-y-1 hover:scale-105 w-16 h-16 sm:w-24 sm:h-24 xl:w-32 xl:h-32 overflow-hidden">
+        class="absolute top-2.5 left-2.5 sm:top-5 sm:left-5 z-50 group block bg-transparent rounded-full p-[2.5px] sm:p-[3px] transition-all duration-500 hover:shadow-2xl hover:shadow-sky-400/40 hover:-translate-y-1 hover:scale-105 w-16 h-16 sm:w-24 sm:h-24 xl:w-32 xl:h-32 overflow-hidden">
 
         <!-- Spinning Rainbow Border -->
         <div class="rainbow-spin-bg"></div>
