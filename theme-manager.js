@@ -45,6 +45,10 @@
                     img, video, iframe, pre, .bg-slate-900, .bg-slate-800, .bg-darker, .bg-dark, .no-invert, #net-welcome-modal, #net-share-modal {
                         filter: invert(1) hue-rotate(180deg);
                     }
+                    /* Prevent triple-inversion of nested dark elements/media */
+                    :is(aside, pre, .bg-slate-900, .bg-slate-800, .bg-darker, .bg-dark, .no-invert) :is(img, video, iframe, aside, pre, .bg-slate-900, .bg-slate-800, .bg-darker, .bg-dark, .no-invert) {
+                        filter: none;
+                    }
                 `;
             } else if (currentTheme === 'reading') {
                 // Reading mode via sepia and slightly reduced brightness
@@ -217,6 +221,8 @@
     };
 
     const STORAGE_KEY = 'course_progress_v1_' + COURSE_CONFIG.courseId;
+    const EXAMS_CONFIG = {"examsUrl":"exams.html","isEmbeddedPL":false,"pools":[{"id":"20948","label":"מבחני 20948","file":"exams.html","statusKey":"networks_exam_study_status"}],"statusKeys":["networks_exam_study_status"],"exams":[{"id":"official_sample_2026c","title":"2026ג – שאלון לדוגמה רשמי","short":"official_sample_2026c","year":"2026","qCount":10,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"real_2026a_moed_a1","title":"2026א – שאלון 81","short":"real_2026a_moed_a1","year":"2026","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"real_2026a_moed_a2","title":"2026א – שאלון 86","short":"real_2026a_moed_a2","year":"2026","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"real_2026a_moed_b","title":"2026א – שאלון 43","short":"real_2026a_moed_b","year":"2026","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"real_2026c_moed_a","title":"2026ג – שאלון 82","short":"real_2026c_moed_a","year":"2026","qCount":10,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sim_2026_1","title":"סימולציה 1 – מתכונת 2026 משולבת (7 סגורות + 2 פתוחות)","short":"sim_2026_1","year":"2026","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sim_2026_2","title":"סימולציה 2 – מתכונת 2026ג (10 שאלות)","short":"sim_2026_2","year":"2026","qCount":10,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sim_2026_3","title":"סימולציה 3 – רמה קשה (מלכודות ושאלות <bdi dir=\"ltr\">-1</bdi>)","short":"sim_2026_3","year":"2026","qCount":6,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sim_2026_4","title":"סימולציה 4 – סימולציית מצטיינים מסכמת","short":"sim_2026_4","year":"2026","qCount":10,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_5","title":"בחינה לדוגמה 5 – מתכונת משולבת (יחידות 1–7)","short":"sample_exam_5","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_6","title":"בחינה לדוגמה 6 – תרגול PSTN ו-CRC (יחידות 1–7)","short":"sample_exam_6","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_7","title":"בחינה לדוגמה 7 – קונסטלציה וניתוב (יחידות 1–7)","short":"sample_exam_7","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_8","title":"בחינה לדוגמה 8 – דייקסטרה ו-TCP (יחידות 1–7)","short":"sample_exam_8","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_9","title":"בחינה לדוגמה 9 – רמה קלה (יסודות ו-PCM)","short":"sample_exam_9","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_10","title":"בחינה לדוגמה 10 – רמה קלה-בינונית (CDMA ו-Backoff)","short":"sample_exam_10","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_11","title":"בחינה לדוגמה 11 – רמה בינונית (8-QAM ו-4B/5B)","short":"sample_exam_11","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_12","title":"בחינה לדוגמה 12 – רמה בינונית (Store-and-Forward ו-CDMA)","short":"sample_exam_12","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_13","title":"בחינה לדוגמה 13 – רמה בינונית-קשה (QAM ומנצ'סטר)","short":"sample_exam_13","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_14","title":"בחינה לדוגמה 14 – רמה בינונית-קשה (פורייה וקווי T1)","short":"sample_exam_14","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_15","title":"בחינה לדוגמה 15 – רמה קשה (ADSL והמינג)","short":"sample_exam_15","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_16","title":"בחינה לדוגמה 16 – רמה קשה (מודם, FDM ו-VCI)","short":"sample_exam_16","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_17","title":"בחינה לדוגמה 17 – רמה מאתגרת (סלולר, קונסטלציה ו-NAT)","short":"sample_exam_17","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"sample_exam_18","title":"בחינה לדוגמה 18 – רמת מצטיינים (CDMA עם רעש ו-TCP)","short":"sample_exam_18","year":"דוגמה","qCount":9,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"supplementary_non_exam","title":"מאגר שאלות תרגול משלימות לפי פרקים","short":"supplementary_non_exam","year":"אחר","qCount":8,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch1_mod_cdma","title":"אוסף מבחני עבר – פרק 1: השכבה הפיזית – אפנון ו-CDMA","short":"past_ch1_mod_cdma","year":"2006","qCount":4,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch2_mux_access","title":"אוסף מבחני עבר – פרק 2: השכבה הפיזית – ריבוב וקישורי גישה","short":"past_ch2_mux_access","year":"2007","qCount":3,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch3_crc_parity","title":"אוסף מבחני עבר – פרק 3: גילוי ותיקון שגיאות – זוגיות, CRC והמינג","short":"past_ch3_crc_parity","year":"2006","qCount":2,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch4_sliding_window","title":"אוסף מבחני עבר – פרק 4: תמסורת אמינה – פרוטוקולי חלון הזזה (4, 5, 6)","short":"past_ch4_sliding_window","year":"2007","qCount":4,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch5_mac_ethernet","title":"אוסף מבחני עבר – פרק 5: גישה לערוץ משותף – CSMA ואתרנט","short":"past_ch5_mac_ethernet","year":"2006","qCount":3,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch6_routing_bcast","title":"אוסף מבחני עבר – פרק 6: אלגוריתמי ניתוב והפצה (Routing & Broadcast)","short":"past_ch6_routing_bcast","year":"2006","qCount":3,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch7_ip_network","title":"אוסף מבחני עבר – פרק 7: מיעון IP ושכבת הרשת (CIDR, LPM, NAT ופרגמנטציה)","short":"past_ch7_ip_network","year":"2007","qCount":2,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"},{"id":"past_ch8_tcp_transport","title":"אוסף מבחני עבר – פרק 8: שכבת התעבורה – TCP ו-UDP","short":"past_ch8_tcp_transport","year":"2008","qCount":2,"file":"exams.html","statusKey":"networks_exam_study_status","poolId":"20948"}]};
+    const EXAMS_STATUS_KEYS = EXAMS_CONFIG.statusKeys;
 
     // -------------------------------------------------------------------------
     // Local State Storage Helpers (100% Browser-Local)
@@ -369,7 +375,7 @@
     function isIndexPage() {
         if (getCurrentUnit()) return false;
         const stem = normalizePageStem(getCurrentFileName());
-        return !stem || stem === 'index' || !!document.getElementById('theme-toggle-btn');
+        return !stem || stem === 'index';
     }
 
     // -------------------------------------------------------------------------
@@ -1190,6 +1196,142 @@
                     justify-self: auto;
                 }
             }
+
+            /* ============================================================
+               MODAL HEADER ELLIPTICAL PILL TOGGLE: יחידות הלימוד | מבחנים
+               ============================================================ */
+            .cp-modal-header {
+                gap: 0.75rem;
+                flex-wrap: wrap;
+            }
+            .cp-mode-toggle {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                padding: 4px;
+                border-radius: 9999px;
+                background: linear-gradient(135deg, rgba(226, 232, 240, 0.92), rgba(241, 245, 249, 0.98));
+                border: 1.5px solid rgba(148, 163, 184, 0.45);
+                box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.06);
+                flex-shrink: 0;
+                gap: 2px;
+            }
+            .cp-mode-btn {
+                position: relative;
+                z-index: 2;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 7px 18px;
+                border-radius: 9999px;
+                border: none;
+                background: transparent;
+                color: #475569;
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .cp-mode-btn:hover:not(.active) {
+                color: #0f172a;
+                background: rgba(255, 255, 255, 0.55);
+            }
+            .cp-mode-btn.active {
+                color: #ffffff;
+                background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.34);
+                transform: scale(1.02);
+            }
+            .cp-mode-btn[data-mode="exams"].active {
+                background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+                box-shadow: 0 4px 14px rgba(5, 150, 105, 0.34);
+            }
+            .cp-mode-count {
+                font-size: 0.68rem;
+                font-weight: 900;
+                padding: 1px 6px;
+                border-radius: 9999px;
+                background: rgba(15, 23, 42, 0.08);
+                color: inherit;
+            }
+            .cp-mode-btn.active .cp-mode-count {
+                background: rgba(255, 255, 255, 0.24);
+                color: #ffffff;
+            }
+            @media (max-width: 720px) {
+                .cp-modal-header {
+                    padding: 0.85rem 0.95rem;
+                }
+                .cp-mode-toggle {
+                    order: 3;
+                    width: 100%;
+                    justify-content: center;
+                }
+                .cp-mode-btn {
+                    flex: 1;
+                    padding: 7px 10px;
+                    font-size: 0.76rem;
+                }
+            }
+            .cp-exam-search-input {
+                width: 100%;
+                padding: 7px 12px;
+                border-radius: 12px;
+                border: 1.5px solid #cbd5e1;
+                background: rgba(255, 255, 255, 0.95);
+                color: #0f172a;
+                font-size: 0.76rem;
+                font-weight: 700;
+                outline: none;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            .cp-exam-search-input:focus {
+                border-color: #0d9488;
+                box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+            }
+            .cp-exam-year-pill {
+                padding: 3px 9px;
+                border-radius: 9999px;
+                font-size: 0.68rem;
+                font-weight: 800;
+                cursor: pointer;
+                border: 1px solid #cbd5e1;
+                background: #ffffff;
+                color: #334155;
+                transition: all 0.18s ease;
+            }
+            .cp-exam-year-pill:hover {
+                border-color: #0d9488;
+                color: #0f766e;
+            }
+            .cp-exam-year-pill.active {
+                background: linear-gradient(135deg, #059669, #0d9488);
+                border-color: #0d9488;
+                color: #ffffff;
+                box-shadow: 0 2px 8px rgba(13, 148, 136, 0.28);
+            }
+            .cp-pool-pill {
+                padding: 4px 10px;
+                border-radius: 9999px;
+                font-size: 0.7rem;
+                font-weight: 800;
+                cursor: pointer;
+                border: 1.5px solid #99f6e4;
+                background: #f0fdfa;
+                color: #0f766e;
+                transition: all 0.18s ease;
+            }
+            .cp-pool-pill.active {
+                background: linear-gradient(135deg, #0f766e, #059669);
+                border-color: #0f766e;
+                color: #ffffff;
+                box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+            }
+            .cp-hidden-view {
+                display: none !important;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -1200,6 +1342,131 @@
     let modalSelectedUnitId = null;
     let modalHoveredUnitId = null;
     let modalFilter = 'all';
+    let modalMode = 'units'; // 'units' | 'exams'
+    let modalSelectedPool = 'all';
+    let modalSelectedYear = null;
+    let modalHoveredYear = null;
+    let modalExamFilter = 'all';
+    let modalExamSearch = '';
+
+    function loadExamStatusesByKey(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveExamStatusForKey(key, examId, status) {
+        try {
+            const data = loadExamStatusesByKey(key);
+            data[examId] = status;
+            localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function normalizeExamStatus(raw) {
+        if (raw === 'learned' || raw === 'mastered' || raw === 'done') return 'learned';
+        if (raw === 'review' || raw === 'in_progress') return 'review';
+        return 'unlearned';
+    }
+
+    function computeExamStats() {
+        const statusMaps = {};
+        EXAMS_STATUS_KEYS.forEach(k => { statusMaps[k] = loadExamStatusesByKey(k); });
+
+        const poolExams = modalSelectedPool === 'all'
+            ? EXAMS_CONFIG.exams
+            : EXAMS_CONFIG.exams.filter(ex => ex.poolId === modalSelectedPool);
+
+        const segMap = new Map();
+        const usePoolSegments = (EXAMS_CONFIG.pools.length > 1 && modalSelectedPool === 'all');
+        let totalLearned = 0;
+        let totalReview = 0;
+
+        poolExams.forEach(ex => {
+            const st = normalizeExamStatus((statusMaps[ex.statusKey] || {})[ex.id]);
+            if (st === 'learned') totalLearned++;
+            else if (st === 'review') totalReview++;
+            const segKey = usePoolSegments ? ex.poolId : String(ex.year || 'אחר');
+            const segLabel = usePoolSegments
+                ? ((EXAMS_CONFIG.pools.find(p => p.id === ex.poolId) || {}).label || segKey)
+                : (segKey === '2010' ? 'לדוגמה' : segKey);
+            if (!segMap.has(segKey)) {
+                segMap.set(segKey, { key: segKey, label: segLabel, exams: [], learned: 0, review: 0 });
+            }
+            const grp = segMap.get(segKey);
+            grp.exams.push({ ...ex, status: st });
+            if (st === 'learned') grp.learned++;
+            else if (st === 'review') grp.review++;
+        });
+
+        const totalExams = poolExams.length;
+        const allStats = { learned: 0, total: EXAMS_CONFIG.exams.length };
+        EXAMS_CONFIG.exams.forEach(ex => {
+            if (normalizeExamStatus((statusMaps[ex.statusKey] || {})[ex.id]) === 'learned') allStats.learned++;
+        });
+
+        const yearStats = Array.from(segMap.values()).map(g => ({
+            year: g.key,
+            label: g.label,
+            exams: g.exams,
+            total: g.exams.length,
+            learned: g.learned,
+            review: g.review,
+            unlearned: g.exams.length - g.learned - g.review,
+            percent: g.exams.length ? Math.round((g.learned / g.exams.length) * 100) : 0
+        }));
+
+        return {
+            usePoolSegments,
+            totalExams,
+            totalLearned,
+            totalReview,
+            totalUnlearned: totalExams - totalLearned - totalReview,
+            overallPercent: totalExams ? Math.round((totalLearned / totalExams) * 100) : 0,
+            allOverallPercent: allStats.total ? Math.round((allStats.learned / allStats.total) * 100) : 0,
+            yearStats
+        };
+    }
+
+    function getLastVisitedDisplay(lastVisited) {
+        if (!lastVisited) {
+            return { isExam: false, shortLoc: 'פרק 1.1', hubLoc: 'פרק 1.1', fullLabel: 'פרק 1', title: 'התחל למידה בפרק 1' };
+        }
+        if (lastVisited.type === 'exam') {
+            const fullShort = lastVisited.shortLabel || ('מבחן ' + (lastVisited.examId || ''));
+            let hubShort = lastVisited.hubLoc || '';
+            if (!hubShort) {
+                const rawId = String(lastVisited.examId || '');
+                let m = rawId.match(/^(?:exam_)?(d{4})([abc])[-_](.+)$/i);
+                if (m) {
+                    const semH = m[2].toLowerCase() === 'a' ? 'א' : (m[2].toLowerCase() === 'b' ? 'ב' : 'ג');
+                    hubShort = m[1] + semH + '·' + m[3];
+                } else if ((m = rawId.match(/^(?:exam_|y)(d{2})[-_]?([abc])[-_]?(.+)$/i))) {
+                    const semH = m[2].toLowerCase() === 'a' ? 'א' : (m[2].toLowerCase() === 'b' ? 'ב' : 'ג');
+                    hubShort = '20' + m[1] + semH + '·' + m[3];
+                } else {
+                    hubShort = fullShort.replace(/^מבחןs*/, '').slice(0, 11);
+                }
+            }
+            const fullLabel = lastVisited.tabLabel || fullShort;
+            return { isExam: true, shortLoc: fullShort, hubLoc: hubShort, fullLabel, title: 'חזרה למבחן האחרון שנכנסת אליו: ' + fullLabel };
+        }
+        const numMatch = (lastVisited.tabLabel || '').match(/^(d+.d+)/);
+        const shortLoc = numMatch ? ('פרק ' + numMatch[1]) : (lastVisited.shortLabel || ('פרק ' + lastVisited.unitId));
+        const fullLabel = lastVisited.tabLabel || shortLoc;
+        return { isExam: false, shortLoc, hubLoc: shortLoc, fullLabel, title: 'חזרה לפרק האחרון שנכנסת אליו: ' + fullLabel };
+    }
+
+    function getExamHref(ex) {
+        if (EXAMS_CONFIG.isEmbeddedPL) {
+            return '5.html#exam=' + encodeURIComponent(ex.id);
+        }
+        return ex.file + '#exam=' + encodeURIComponent(ex.id);
+    }
 
     function anchorOtherCoursesButton() {
         // Ensure the "לקורסים נוספים" button is also anchored at the top (never scrolls down over content)
@@ -1303,21 +1570,25 @@
         if (pctEl) pctEl.textContent = stats.overallPercent + '%';
         if (subEl) subEl.textContent = stats.totalLearned + '/' + stats.totalTabs + ' נלמדו';
 
+        const lvInfo = getLastVisitedDisplay(state.lastVisited);
         if (resumeTitleEl && resumeLocEl) {
             if (state.lastVisited) {
-                resumeTitleEl.textContent = 'המשך';
-                const numMatch = (state.lastVisited.tabLabel || '').match(/^(\d+\.\d+)/);
-                const shortLoc = numMatch ? ('פרק ' + numMatch[1]) : (state.lastVisited.shortLabel || ('פרק ' + state.lastVisited.unitId));
-                resumeLocEl.textContent = shortLoc;
-                if (resumeBtn) {
-                    resumeBtn.title = 'חזרה לפרק האחרון שנכנסת אליו: ' + (state.lastVisited.tabLabel || shortLoc);
-                }
+                resumeTitleEl.textContent = lvInfo.isExam ? 'המשך מבחן' : 'המשך';
+                resumeLocEl.textContent = lvInfo.hubLoc || lvInfo.shortLoc;
+                if (resumeBtn) resumeBtn.title = lvInfo.title;
             } else {
                 resumeTitleEl.textContent = 'התחל';
-                resumeLocEl.textContent = 'פרק 1.1';
-                if (resumeBtn) resumeBtn.title = 'התחל למידה בפרק 1';
+                resumeLocEl.textContent = lvInfo.hubLoc || lvInfo.shortLoc;
+                if (resumeBtn) resumeBtn.title = lvInfo.title;
             }
         }
+        const modalResumeText = state.lastVisited
+            ? ('▶ המשך: ' + lvInfo.shortLoc)
+            : '▶ התחל למידה בפרק 1';
+        const r1 = document.getElementById('cp-modal-resume-btn');
+        const r2 = document.getElementById('cp-modal-resume-btn-exams');
+        if (r1) { r1.textContent = modalResumeText; r1.title = lvInfo.title; }
+        if (r2) { r2.textContent = modalResumeText; r2.title = lvInfo.title; }
     }
 
     function handleResumeClick() {
@@ -1353,21 +1624,31 @@
         backdrop.innerHTML = `
             <div id="cp-progress-modal-card" role="dialog" aria-modal="true" aria-labelledby="cp-modal-heading">
                 <div class="cp-modal-header">
-                    <div>
+                    <div style="min-width:0; flex:1 1 220px;">
                         <h2 id="cp-modal-heading" style="margin:0; font-size:1.15rem; font-weight:900; color:#0f172a;">
                             🎯 מפת ההתקדמות שלי — ${COURSE_CONFIG.courseTitle}
                         </h2>
-                        <p style="margin:2px 0 0; font-size:0.76rem; color:#475569; font-weight:600;">
+                        <p id="cp-modal-subtitle" style="margin:2px 0 0; font-size:0.76rem; color:#475569; font-weight:600;">
                             העבירו עכבר או לחצו על כל פרק במעגל כדי לראות מה נלמד, מה לחזרה, ומה ממתין לכם
                         </p>
                     </div>
+                    <div class="cp-mode-toggle" id="cp-mode-toggle" role="tablist" aria-label="מעבר בין מפת התקדמות יחידות הלימוד ומבחנים">
+                        <button type="button" class="cp-mode-btn active" data-mode="units" role="tab" aria-selected="true">
+                            <span>📚 יחידות הלימוד</span>
+                            <span class="cp-mode-count" id="cp-mode-count-units">0%</span>
+                        </button>
+                        <button type="button" class="cp-mode-btn" data-mode="exams" role="tab" aria-selected="false">
+                            <span>📝 מבחנים</span>
+                            <span class="cp-mode-count" id="cp-mode-count-exams">0%</span>
+                        </button>
+                    </div>
                     <button id="cp-modal-close-btn" type="button" aria-label="סגירה"
-                        style="width:36px; height:36px; border-radius:12px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:1.1rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                        style="width:36px; height:36px; border-radius:12px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:1.1rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                         ✕
                     </button>
                 </div>
 
-                <div class="cp-modal-body">
+                <div class="cp-modal-body" id="cp-modal-units-view">
                     <!-- Continuous 7-Unit Radial Circle Stage -->
                     <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
                         <div class="cp-ring-stage" id="cp-ring-stage">
@@ -1430,6 +1711,74 @@
                     </div>
                 </div>
 
+                <!-- Separate Exams Progress Map View -->
+                <div class="cp-modal-body cp-hidden-view" id="cp-modal-exams-view">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                        <div class="cp-ring-stage" id="cp-exam-ring-stage">
+                            <svg class="cp-ring-svg" id="cp-exam-ring-svg" viewBox="0 0 360 360"></svg>
+                            <div class="cp-ring-center" id="cp-exam-ring-center">
+                                <div class="cp-center-wave-fill" id="cp-exam-center-wave-fill" style="--cp-center-pct: 0%;">
+                                    <svg class="cp-liquid-wave-back" style="top:-7px; height:10px;" viewBox="0 0 240 20" preserveAspectRatio="none">
+                                        <path d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 225,14 240,10 L240,20 L0,20 Z" fill="rgba(52, 211, 153, 0.55)"></path>
+                                    </svg>
+                                    <svg class="cp-liquid-wave" style="top:-9px; height:11px;" viewBox="0 0 240 20" preserveAspectRatio="none">
+                                        <path d="M0,10 C30,18 60,2 90,10 C120,18 150,2 180,10 C210,18 225,6 240,10 L240,20 L0,20 Z" fill="rgba(16, 185, 129, 0.65)"></path>
+                                    </svg>
+                                </div>
+                                <div class="cp-center-content" id="cp-exam-center-content"></div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; font-size:0.72rem; font-weight:800;">
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#10b981;"></span>
+                                <span id="cp-exam-legend-learned">נלמד: 0</span>
+                            </span>
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#fffbeb; color:#b45309; border:1px solid #fcd34d;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#f59e0b;"></span>
+                                <span id="cp-exam-legend-review">לחזרה: 0</span>
+                            </span>
+                            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">
+                                <span style="width:9px; height:9px; border-radius:9999px; background:#94a3b8;"></span>
+                                <span id="cp-exam-legend-unlearned">לא נלמד: 0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:9px; min-width:0;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                            <div id="cp-exam-inspector-title" style="font-size:0.95rem; font-weight:900; color:#065f46;"></div>
+                            <div style="display:flex; gap:4px;" id="cp-exam-filter-pills">
+                                <button type="button" data-exam-filter="all" class="cp-exam-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #cbd5e1;">הכל</button>
+                                <button type="button" data-exam-filter="learned" class="cp-exam-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #6ee7b7;">נלמד</button>
+                                <button type="button" data-exam-filter="review" class="cp-exam-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #fcd34d;">לחזרה</button>
+                                <button type="button" data-exam-filter="unlearned" class="cp-exam-filter-btn" style="padding:4px 9px; border-radius:9999px; font-size:0.7rem; font-weight:800; cursor:pointer; border:1px solid #cbd5e1;">נותר</button>
+                            </div>
+                        </div>
+                        
+                        <input type="search" id="cp-exam-search-input" class="cp-exam-search-input" placeholder="חיפוש מועד, שנה או שם מבחן..." />
+                        <div id="cp-exam-year-pills" style="display:flex; flex-wrap:wrap; gap:4px;"></div>
+                        <div id="cp-exams-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto; padding-left:4px;"></div>
+
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid rgba(167,243,208,0.85); margin-top:auto;">
+                            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                <button id="cp-modal-resume-btn-exams" type="button"
+                                    style="padding:7px 14px; border-radius:12px; border:none; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:0.76rem; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(2,132,199,0.28);">
+                                    ▶ המשך מאיפה שהפסקתי
+                                </button>
+                                <a href="${EXAMS_CONFIG.examsUrl}"
+                                    style="padding:7px 12px; border-radius:12px; border:1px solid #6ee7b7; background:#ecfdf5; color:#047857; font-size:0.74rem; font-weight:900; text-decoration:none;">
+                                    📂 פתח מאגר מבחנים
+                                </a>
+                            </div>
+                            <button id="cp-exam-reset-btn" type="button"
+                                style="padding:6px 11px; border-radius:10px; border:1px solid #fecaca; background:#fff5f5; color:#b91c1c; font-size:0.72rem; font-weight:800; cursor:pointer;">
+                                איפוס סימוני מבחנים
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Settings Strip: Auto-Mark as Learned on Next -->
                 <div class="cp-settings-strip">
                     <div style="display:flex; flex-direction:column; gap:1px;">
@@ -1486,6 +1835,44 @@
             });
         });
 
+        backdrop.querySelectorAll('.cp-mode-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                switchModalMode(btn.getAttribute('data-mode') || 'units', true);
+            });
+        });
+
+        const examResumeBtn = document.getElementById('cp-modal-resume-btn-exams');
+        if (examResumeBtn) examResumeBtn.addEventListener('click', handleResumeClick);
+
+        backdrop.querySelectorAll('.cp-exam-filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                modalExamFilter = btn.getAttribute('data-exam-filter') || 'all';
+                renderExamsModalContent(false);
+            });
+        });
+
+        const examSearchEl = document.getElementById('cp-exam-search-input');
+        if (examSearchEl) {
+            examSearchEl.addEventListener('input', function () {
+                modalExamSearch = examSearchEl.value || '';
+                renderExamsListOnly();
+            });
+        }
+
+        const examResetBtn = document.getElementById('cp-exam-reset-btn');
+        if (examResetBtn) {
+            examResetBtn.addEventListener('click', function () {
+                if (window.confirm('לאפס את כל סימוני ההתקדמות במבחנים בלבד? (סימוני יחידות הלימוד לא יושפעו)')) {
+                    const keysToClear = modalSelectedPool === 'all'
+                        ? EXAMS_STATUS_KEYS
+                        : EXAMS_CONFIG.pools.filter(p => p.id === modalSelectedPool).map(p => p.statusKey);
+                    keysToClear.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+                    renderExamsModalContent(true);
+                    updateModeToggleCounts();
+                }
+            });
+        }
+
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && backdrop.classList.contains('open')) {
                 closeProgressModal();
@@ -1493,21 +1880,348 @@
         });
     }
 
+    function updateModeToggleCounts() {
+        const uStats = computeStats(loadState());
+        const eStats = computeExamStats();
+        const uBadge = document.getElementById('cp-mode-count-units');
+        const eBadge = document.getElementById('cp-mode-count-exams');
+        if (uBadge) uBadge.textContent = uStats.overallPercent + '%';
+        if (eBadge) eBadge.textContent = eStats.allOverallPercent + '%';
+    }
+
+    function switchModalMode(mode, animate) {
+        modalMode = mode === 'exams' ? 'exams' : 'units';
+        const backdrop = document.getElementById('cp-progress-modal-backdrop');
+        if (!backdrop) return;
+        backdrop.querySelectorAll('.cp-mode-btn').forEach(btn => {
+            const isAct = btn.getAttribute('data-mode') === modalMode;
+            btn.classList.toggle('active', isAct);
+            btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        const unitsView = document.getElementById('cp-modal-units-view');
+        const examsView = document.getElementById('cp-modal-exams-view');
+        const subtitle = document.getElementById('cp-modal-subtitle');
+        const settingsStrip = backdrop.querySelector('.cp-settings-strip');
+        if (modalMode === 'exams') {
+            if (unitsView) unitsView.classList.add('cp-hidden-view');
+            if (examsView) examsView.classList.remove('cp-hidden-view');
+            if (settingsStrip) settingsStrip.classList.add('cp-hidden-view');
+            if (subtitle) subtitle.textContent = 'מעקב נפרד אחר ' + EXAMS_CONFIG.exams.length + ' המבחנים — סמנו או לחצו לפתיחת בחינה';
+            renderExamsModalContent(!!animate);
+        } else {
+            if (examsView) examsView.classList.add('cp-hidden-view');
+            if (unitsView) unitsView.classList.remove('cp-hidden-view');
+            if (settingsStrip) settingsStrip.classList.remove('cp-hidden-view');
+            if (subtitle) subtitle.textContent = 'העבירו עכבר או לחצו על כל פרק במעגל כדי לראות מה נלמד, מה לחזרה, ומה ממתין לכם';
+            renderProgressModalContent(!!animate);
+        }
+        updateModeToggleCounts();
+        updateControlHub();
+    }
+
+    function renderExamCenterHub(eStats, focusedYear) {
+        const waveFill = document.getElementById('cp-exam-center-wave-fill');
+        const centerContent = document.getElementById('cp-exam-center-content');
+        if (!waveFill || !centerContent) return;
+
+        if (focusedYear) {
+            const yStat = eStats.yearStats.find(s => s.year === focusedYear);
+            if (yStat) {
+                const visualPct = yStat.percent === 0 ? 0 : Math.max(12, yStat.percent);
+                waveFill.style.setProperty('--cp-center-pct', visualPct + '%');
+                centerContent.innerHTML = `
+                    <span style="font-size:0.72rem; font-weight:900; color:#0f766e; background:rgba(204,251,241,0.92); padding:2px 9px; border-radius:9999px;">
+                        ${yStat.label}
+                    </span>
+                    <span style="font-size:2rem; font-weight:900; color:#065f46; line-height:1.05; margin-top:2px; text-shadow:0 1px 6px rgba(255,255,255,0.9);">
+                        ${yStat.percent}%
+                    </span>
+                    <span style="font-size:0.7rem; font-weight:800; color:#334155; line-height:1.2; max-width:144px; text-shadow:0 1px 4px rgba(255,255,255,0.9);">
+                        <span dir="ltr">${yStat.learned} / ${yStat.total}</span> מועדים
+                    </span>
+                    ${yStat.review > 0 ? `<span style="font-size:0.65rem; font-weight:800; color:#b45309;">🔖 ${yStat.review} לחזרה</span>` : ''}
+                `;
+                return;
+            }
+        }
+
+        const overallVisual = eStats.overallPercent === 0 ? 0 : Math.max(12, eStats.overallPercent);
+        waveFill.style.setProperty('--cp-center-pct', overallVisual + '%');
+        centerContent.innerHTML = `
+            <span style="font-size:0.68rem; font-weight:900; color:#0f766e;">התקדמות במבחנים</span>
+            <span style="font-size:2.1rem; font-weight:900; color:#065f46; line-height:1.05; text-shadow:0 1px 6px rgba(255,255,255,0.9);">
+                ${eStats.overallPercent}%
+            </span>
+            <span style="font-size:0.72rem; font-weight:800; color:#334155; text-shadow:0 1px 4px rgba(255,255,255,0.9);">
+                <span dir="ltr">${eStats.totalLearned} / ${eStats.totalExams}</span> נלמדו
+            </span>
+        `;
+    }
+
+    function updateExamRingClasses(activeYear) {
+        const svg = document.getElementById('cp-exam-ring-svg');
+        if (!svg) return;
+        svg.querySelectorAll('.cp-seg-group').forEach(g => {
+            g.classList.toggle('active', g.getAttribute('data-year') === activeYear);
+        });
+    }
+
+    function renderExamsListOnly() {
+        const eStats = computeExamStats();
+        const activeYear = modalHoveredYear || modalSelectedYear;
+        const listEl = document.getElementById('cp-exams-list');
+        const titleEl = document.getElementById('cp-exam-inspector-title');
+        if (!listEl || !titleEl) return;
+
+        let pool = [];
+        if (activeYear) {
+            const ys = eStats.yearStats.find(s => s.year === activeYear);
+            pool = ys ? ys.exams : [];
+            titleEl.textContent = (ys ? ys.label : activeYear) + ' (' + pool.length + ' מועדים)';
+        } else {
+            eStats.yearStats.forEach(s => { pool = pool.concat(s.exams); });
+            titleEl.textContent = (modalSelectedPool === 'all' ? 'כל המבחנים' : ((EXAMS_CONFIG.pools.find(p => p.id === modalSelectedPool) || {}).label || 'מבחנים')) + ' (' + eStats.totalExams + ' מועדים)';
+        }
+
+        const q = (modalExamSearch || '').trim().toLowerCase();
+        const filtered = pool.filter(ex => {
+            if (modalExamFilter !== 'all' && ex.status !== modalExamFilter) return false;
+            if (q) {
+                const hay = (ex.title + ' ' + ex.short + ' ' + ex.id + ' ' + ex.year).toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div style="padding:18px; text-align:center; font-size:0.78rem; color:#64748b; font-weight:700; background:rgba(248,250,252,0.85); border-radius:12px; border:1px dashed #cbd5e1;">לא נמצאו מבחנים תואמים לסינון</div>';
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(ex => {
+            const rowCls = ex.status === 'learned' ? 'st-learned' : (ex.status === 'review' ? 'st-review' : '');
+            const badge = ex.status === 'learned'
+                ? '<span style="font-size:0.65rem; font-weight:900; color:#047857; background:#d1fae5; padding:1px 7px; border-radius:9999px;">✓ נלמד</span>'
+                : (ex.status === 'review'
+                    ? '<span style="font-size:0.65rem; font-weight:900; color:#b45309; background:#fef3c7; padding:1px 7px; border-radius:9999px;">🔖 לחזרה</span>'
+                    : '<span style="font-size:0.65rem; font-weight:800; color:#64748b; background:#f1f5f9; padding:1px 7px; border-radius:9999px;">לא נלמד</span>');
+            const poolTag = EXAMS_CONFIG.pools.length > 1
+                ? `<span style="font-size:0.62rem; font-weight:800; color:#0f766e; background:#ccfbf1; padding:1px 6px; border-radius:9999px;">${ex.poolId}</span>`
+                : '';
+            const exHref = getExamHref(ex);
+            return `
+                <div class="cp-subtab-row ${rowCls}" data-exam-row="${ex.id}">
+                    <a href="${exHref}" style="flex:1; min-width:0; text-decoration:none; color:#0f172a; display:flex; flex-direction:column; gap:2px;">
+                        <span style="font-size:0.78rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ex.title}</span>
+                        <span style="display:flex; align-items:center; gap:6px; font-size:0.66rem; color:#475569; font-weight:700;">
+                            ${poolTag}
+                            <span>${ex.qCount} שאלות</span>
+                            ${badge}
+                        </span>
+                    </a>
+                    <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+                        <button type="button" class="cp-exam-st-btn" data-exam-key="${ex.statusKey}" data-exam-id="${ex.id}" data-status="learned" title="סמן כנלמד"
+                            style="width:24px; height:24px; border-radius:9999px; border:1px solid ${ex.status === 'learned' ? '#059669' : '#cbd5e1'}; background:${ex.status === 'learned' ? '#10b981' : '#fff'}; color:${ex.status === 'learned' ? '#fff' : '#059669'}; font-size:0.7rem; font-weight:900; cursor:pointer;">✓</button>
+                        <button type="button" class="cp-exam-st-btn" data-exam-key="${ex.statusKey}" data-exam-id="${ex.id}" data-status="review" title="סמן לחזרה"
+                            style="width:24px; height:24px; border-radius:9999px; border:1px solid ${ex.status === 'review' ? '#d97706' : '#cbd5e1'}; background:${ex.status === 'review' ? '#f59e0b' : '#fff'}; color:${ex.status === 'review' ? '#fff' : '#b45309'}; font-size:0.66rem; font-weight:900; cursor:pointer;">★</button>
+                        <button type="button" class="cp-exam-st-btn" data-exam-key="${ex.statusKey}" data-exam-id="${ex.id}" data-status="not_learned" title="סמן כלא נלמד"
+                            style="width:24px; height:24px; border-radius:9999px; border:1px solid ${ex.status === 'unlearned' ? '#64748b' : '#cbd5e1'}; background:${ex.status === 'unlearned' ? '#e2e8f0' : '#fff'}; color:#475569; font-size:0.66rem; font-weight:900; cursor:pointer;">○</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        listEl.querySelectorAll('.cp-exam-st-btn').forEach(btn => {
+            btn.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                saveExamStatusForKey(btn.getAttribute('data-exam-key'), btn.getAttribute('data-exam-id'), btn.getAttribute('data-status'));
+                renderExamsModalContent(false);
+                updateModeToggleCounts();
+            });
+        });
+    }
+
+    function renderExamsModalContent(animateFromZero) {
+        const eStats = computeExamStats();
+        const svg = document.getElementById('cp-exam-ring-svg');
+        if (!svg) return;
+
+        const legL = document.getElementById('cp-exam-legend-learned');
+        const legR = document.getElementById('cp-exam-legend-review');
+        const legU = document.getElementById('cp-exam-legend-unlearned');
+        if (legL) legL.textContent = 'נלמד: ' + eStats.totalLearned;
+        if (legR) legR.textContent = 'לחזרה: ' + eStats.totalReview;
+        if (legU) legU.textContent = 'לא נלמד: ' + eStats.totalUnlearned;
+
+        // Multi-pool pills (e.g., 20604)
+        const poolPillsEl = document.getElementById('cp-exam-pool-pills');
+        if (poolPillsEl && EXAMS_CONFIG.pools.length > 1) {
+            poolPillsEl.innerHTML =
+                `<button type="button" class="cp-pool-pill ${modalSelectedPool === 'all' ? 'active' : ''}" data-pool="all">הכל <span dir="ltr">(${EXAMS_CONFIG.exams.length})</span></button>` +
+                EXAMS_CONFIG.pools.map(p => {
+                    const cnt = EXAMS_CONFIG.exams.filter(x => x.poolId === p.id).length;
+                    return `<button type="button" class="cp-pool-pill ${modalSelectedPool === p.id ? 'active' : ''}" data-pool="${p.id}">${p.label} <span dir="ltr">(${cnt})</span></button>`;
+                }).join('');
+            poolPillsEl.querySelectorAll('.cp-pool-pill').forEach(pill => {
+                pill.addEventListener('click', function () {
+                    modalSelectedPool = pill.getAttribute('data-pool') || 'all';
+                    modalSelectedYear = null;
+                    modalHoveredYear = null;
+                    renderExamsModalContent(true);
+                });
+            });
+        }
+
+        document.querySelectorAll('.cp-exam-filter-btn').forEach(btn => {
+            const f = btn.getAttribute('data-exam-filter');
+            const isSel = f === modalExamFilter;
+            btn.style.background = isSel ? '#0f766e' : '#ffffff';
+            btn.style.color = isSel ? '#ffffff' : '#334155';
+            btn.style.borderColor = isSel ? '#0f766e' : '#cbd5e1';
+        });
+
+        const yearPillsEl = document.getElementById('cp-exam-year-pills');
+        if (yearPillsEl) {
+            yearPillsEl.innerHTML =
+                `<button type="button" class="cp-exam-year-pill ${!modalSelectedYear ? 'active' : ''}" data-year="">הכל <span dir="ltr">(${eStats.totalExams})</span></button>` +
+                eStats.yearStats.map(ys =>
+                    `<button type="button" class="cp-exam-year-pill ${modalSelectedYear === ys.year ? 'active' : ''}" data-year="${ys.year}">${ys.label} <span dir="ltr">(${ys.learned}/${ys.total})</span></button>`
+                ).join('');
+            yearPillsEl.querySelectorAll('.cp-exam-year-pill').forEach(pill => {
+                pill.addEventListener('click', function () {
+                    const y = pill.getAttribute('data-year');
+                    modalSelectedYear = y ? y : null;
+                    renderExamsModalContent(false);
+                });
+            });
+        }
+
+        const cx = 180, cy = 180, r = 132, labelR = 166;
+        const count = eStats.yearStats.length || 1;
+        const spanDeg = 360 / count;
+        const microGap = count === 1 ? 0 : 1.2;
+        const drawSpan = Math.max(1, spanDeg - microGap);
+        const arcLen = (drawSpan / 360) * (2 * Math.PI * r);
+
+        let defsHtml = `
+            <defs>
+                <linearGradient id="cp-exam-teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2dd4bf"/>
+                    <stop offset="50%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                </linearGradient>
+            </defs>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="24"></circle>
+        `;
+
+        let segsHtml = '';
+        let dividersHtml = '';
+        eStats.yearStats.forEach((yStat, idx) => {
+            const rawStart = idx * spanDeg;
+            const startAngle = rawStart + microGap / 2;
+            const endAngle = startAngle + Math.min(359.5, drawSpan);
+            const midAngle = rawStart + spanDeg / 2;
+
+            const d = describeArc(cx, cy, r, startAngle, endAngle);
+            const hitD = describeArc(cx, cy, r, rawStart + 0.1, rawStart + Math.min(359.5, spanDeg - 0.1));
+            const labelPos = polarToCartesian(cx, cy, labelR, midAngle);
+            if (count > 1) {
+                const innerTick = polarToCartesian(cx, cy, r - 12.5, rawStart);
+                const outerTick = polarToCartesian(cx, cy, r + 12.5, rawStart);
+                dividersHtml += `<line x1="${innerTick.x.toFixed(1)}" y1="${innerTick.y.toFixed(1)}" x2="${outerTick.x.toFixed(1)}" y2="${outerTick.y.toFixed(1)}" stroke="rgba(255,255,255,0.88)" stroke-width="1.8" pointer-events="none"></line>`;
+            }
+
+            const targetOffset = arcLen * (1 - yStat.percent / 100);
+            const reviewRatio = yStat.total ? (yStat.review / yStat.total) : 0;
+            const reviewTargetOffset = arcLen * (1 - reviewRatio);
+            const isActive = (modalHoveredYear || modalSelectedYear) === yStat.year;
+            const shortLbl = yStat.label.length > 10 ? yStat.label.split(' ')[0] : yStat.label;
+
+            segsHtml += `
+                <g class="cp-seg-group ${isActive ? 'active' : ''}" data-year="${yStat.year}">
+                    <path class="cp-seg-hover-halo" d="${d}"></path>
+                    <path class="cp-seg-track-tint" d="${d}"></path>
+                    ${yStat.review > 0 ? `
+                        <path class="cp-seg-review" d="${d}"
+                            stroke-dasharray="${arcLen.toFixed(2)}"
+                            stroke-dashoffset="${animateFromZero ? arcLen.toFixed(2) : reviewTargetOffset.toFixed(2)}"
+                            data-target-offset="${reviewTargetOffset.toFixed(2)}"></path>
+                    ` : ''}
+                    <path class="cp-seg-fill" d="${d}"
+                        stroke="url(#cp-exam-teal-grad)"
+                        stroke-dasharray="${arcLen.toFixed(2)}"
+                        stroke-dashoffset="${animateFromZero ? arcLen.toFixed(2) : targetOffset.toFixed(2)}"
+                        data-target-offset="${targetOffset.toFixed(2)}"
+                        data-arc-len="${arcLen.toFixed(2)}"
+                        style="${yStat.percent === 0 ? 'opacity:0;' : ''}"></path>
+                    <path class="cp-seg-hit" d="${hitD}"></path>
+                    <text class="cp-seg-label" style="font-size:${count > 16 ? '8.5' : '10'}px;" x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}">
+                        ${shortLbl}
+                    </text>
+                </g>
+            `;
+        });
+
+        svg.innerHTML = defsHtml + segsHtml + dividersHtml;
+
+        if (animateFromZero) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    svg.querySelectorAll('.cp-seg-fill, .cp-seg-review').forEach((pathEl, i) => {
+                        const target = pathEl.getAttribute('data-target-offset');
+                        setTimeout(() => { pathEl.style.strokeDashoffset = target; }, i * 30);
+                    });
+                });
+            });
+        }
+
+        svg.querySelectorAll('.cp-seg-group').forEach(group => {
+            const yr = group.getAttribute('data-year');
+            group.addEventListener('mouseenter', function () {
+                if (modalHoveredYear === yr) return;
+                modalHoveredYear = yr;
+                renderExamCenterHub(eStats, yr);
+                renderExamsListOnly();
+                updateExamRingClasses(yr);
+            });
+            group.addEventListener('click', function () {
+                modalSelectedYear = (modalSelectedYear === yr) ? null : yr;
+                renderExamsModalContent(false);
+            });
+        });
+
+        const stage = document.getElementById('cp-exam-ring-stage');
+        if (stage) {
+            stage.onmouseleave = function () {
+                modalHoveredYear = null;
+                renderExamCenterHub(eStats, modalSelectedYear);
+                renderExamsListOnly();
+                updateExamRingClasses(modalSelectedYear);
+            };
+        }
+
+        renderExamCenterHub(eStats, modalHoveredYear || modalSelectedYear);
+        renderExamsListOnly();
+    }
+
     function openProgressModal() {
         ensureProgressModal();
         const state = loadState();
-        if (!modalSelectedUnitId && state.lastVisited) {
+        if (!modalSelectedUnitId && state.lastVisited && state.lastVisited.type !== 'exam' && state.lastVisited.unitId) {
             modalSelectedUnitId = state.lastVisited.unitId;
         }
         const backdrop = document.getElementById('cp-progress-modal-backdrop');
         backdrop.classList.add('open');
-        renderProgressModalContent(true);
+        updateModeToggleCounts();
+        switchModalMode(modalMode, true);
     }
 
     function closeProgressModal() {
         const backdrop = document.getElementById('cp-progress-modal-backdrop');
         if (backdrop) backdrop.classList.remove('open');
         modalHoveredUnitId = null;
+        modalHoveredYear = null;
     }
 
     function renderCenterHub(stats, focusedUnitId) {
@@ -2421,10 +3135,18 @@
                 refreshChapterUI(currentUnit);
             } else if (isIndexPage()) {
                 updateControlHub();
+                updateModeToggleCounts();
                 const backdrop = document.getElementById('cp-progress-modal-backdrop');
                 if (backdrop && backdrop.classList.contains('open')) {
-                    renderProgressModalContent(false);
+                    if (modalMode === 'exams') renderExamsModalContent(false);
+                    else renderProgressModalContent(false);
                 }
+            }
+        } else if (EXAMS_STATUS_KEYS.includes(e.key) && isIndexPage()) {
+            updateModeToggleCounts();
+            const backdrop = document.getElementById('cp-progress-modal-backdrop');
+            if (backdrop && backdrop.classList.contains('open') && modalMode === 'exams') {
+                renderExamsModalContent(false);
             }
         }
     });
@@ -2434,6 +3156,8 @@
         getState: loadState,
         getStats: () => computeStats(loadState()),
         setTabStatus,
-        openProgressModal
+        openProgressModal,
+        openExamsProgressModal: function () { modalMode = 'exams'; openProgressModal(); },
+        getExamStats: computeExamStats
     };
 })();

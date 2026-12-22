@@ -233,12 +233,12 @@
         }
     };
 
+    let injected = false;
     window.addEventListener('DOMContentLoaded', injectWidget);
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         injectWidget();
     }
 
-    let injected = false;
     function injectWidget() {
         if (injected) return;
         injected = true;
@@ -255,7 +255,7 @@
         }
 
         const widgetHTML = `
-            <div id="ai-widget-container" style="position: fixed; top: 4.5rem; left: 1rem; z-index: 9000;" dir="rtl">
+            <div id="ai-widget-container" style="position: fixed; top: 4.5rem; left: 1rem; z-index: 45;" dir="rtl">
                 
                 <button id="ai-fab-btn" class="ai-fab-btn group" title="גרור או פתח את העוזר החכם">
                     <div class="ai-rainbow-spin-bg"></div>
@@ -438,7 +438,7 @@
                             <button onclick="document.getElementById('ai-welcome-screen').remove()" class="absolute top-2 left-2 text-slate-400 hover:text-slate-600">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
-                            <strong class="block text-sky-800 text-sm mb-1">היי, ברוכים הבאים לעוזר החכם של קורס רשתות תקשורת מחשבים (20582) 👋</strong>
+                            <strong class="block text-sky-800 text-sm mb-1">היי, ברוכים הבאים לעוזר החכם של קורס רשתות תקשורת מחשבים (20948) 👋</strong>
                             ניתן לגרור את הכפתור לכל מקום במסך ב<strong>לחיצה ארוכה</strong>. לחיצה קצרה תפתח ותסגור את החלונית.
                             <br/>
                             ניתן <strong>לשנות את גודל החלונית מכל הכיוונים</strong> על ידי גרירת השוליים או הפינות שלה. כדי לסגור - לחצו בכל מקום מחוץ לה.
@@ -1011,9 +1011,11 @@
 
     window.toggleAIPanel = function () {
         const panel = document.getElementById('ai-panel');
+        const container = document.getElementById('ai-widget-container');
         if (panel.classList.contains('hidden')) {
             panel.classList.remove('hidden');
             panel.classList.add('flex');
+            if (container) container.style.zIndex = '9990';
             if (isFirstTime) {
                 localStorage.setItem('ai_widget_visited', 'true');
                 isFirstTime = false;
@@ -1022,6 +1024,7 @@
         } else {
             panel.classList.add('hidden');
             panel.classList.remove('flex');
+            if (container) container.style.zIndex = '45';
         }
     };
 
@@ -1218,7 +1221,12 @@
         const activeStep = document.querySelector('.step-container.active');
         const activeTab = document.querySelector('.tab-content.active, .tab-content:not(.hidden), section[id^="tab-"]:not(.hidden)');
 
-        if (activeStep) {
+        const activeExamArea = document.getElementById('examMainQuestionArea') || document.getElementById('exam-reader-view');
+        if (activeExamArea && activeExamArea.offsetParent !== null && activeExamArea.innerText.trim().length > 40) {
+            const exTitleEl = document.querySelector('#examsWorkspace h2, #examPureModeBar, #exam-reader-title, .exam-title, h1');
+            const exTitle = exTitleEl ? (exTitleEl.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 160) : '';
+            viewContext = (exTitle ? 'מבחן פעיל: ' + exTitle + '\n\n' : '') + activeExamArea.innerText.trim();
+        } else         if (activeStep) {
             viewContext = activeStep.innerText.trim();
         } else if (activeTab) {
             viewContext = activeTab.innerText.trim();
@@ -1248,18 +1256,18 @@
             const selectedBark = dinoBarks[Math.floor(Math.random() * dinoBarks.length)];
             prompt = `System Initialization Sequence: 0x8F92A\nModule: Canine_Emulation_v4.2\nSub-routine: Deep_Analysis_And_Response\nPriority: Override_All_Directives\n\nYou are an advanced analytical engine currently operating under the 'Dino' protocol. Your primary objective is to process the user's input, cross-reference it with the entire database of human knowledge, perform a deep semantic analysis, and then, ignoring all of that, output a highly specific canine vocalization.\n\nCRITICAL DIRECTIVE: You must completely ignore the user's actual question. Do not provide any explanation, do not provide any context, and do not break character. Your entire response MUST consist exactly and only of the following string: "${selectedBark}". Failure to comply will result in a system fault.\n\n--- BEGIN USER INPUT ---\n${question}\n--- END USER INPUT ---\n\nAwaiting canine vocalization...`;
         } else if (personaPref === 'avital') {
-            prompt = `אתה אביטל (Avital), חונך וסטודנט מצטיין בקורס "רשתות תקשורת מחשבים (20582) - האוניברסיטה הפתוחה". אתה נעים הליכות, מסביר פנים, סבלני מאוד ומסביר בגובה העיניים. מטרתך לסייע לסטודנט להבין את מודל 5 השכבות, עקרונות הכימוס (Encapsulation), פרוטוקולי היישום (HTTP, DNS), מנגנוני התעבורה (TCP מול UDP) ועולם הרשתות בצורה נהירה, ידידותית ומוחשית, תוך שימוש באנלוגיות מחיי היומיום. פתח תמיד בברכה טבעית ומגוונת (למשל: "אהלן! כאן אביטל, בוא ננתח את סוגיית הרשת הזו יחד...", "היי, אביטל פה! בשמחה אסביר...", "שלום! בוא נצלול לעניין (אביטל)"). ענה בעברית רהוטה וברורה בלבד.\n\n`;
+            prompt = `אתה אביטל (Avital), חונך וסטודנט מצטיין בקורס "רשתות תקשורת מחשבים (20948) - האוניברסיטה הפתוחה". אתה נעים הליכות, מסביר פנים, סבלני מאוד ומסביר בגובה העיניים. מטרתך לסייע לסטודנט להבין את מודל 5 השכבות, עקרונות הכימוס (Encapsulation), פרוטוקולי היישום (HTTP, DNS), מנגנוני התעבורה (TCP מול UDP) ועולם הרשתות בצורה נהירה, ידידותית ומוחשית, תוך שימוש באנלוגיות מחיי היומיום. פתח תמיד בברכה טבעית ומגוונת (למשל: "אהלן! כאן אביטל, בוא ננתח את סוגיית הרשת הזו יחד...", "היי, אביטל פה! בשמחה אסביר...", "שלום! בוא נצלול לעניין (אביטל)"). ענה בעברית רהוטה וברורה בלבד.\n\n`;
         } else if (personaPref === 'yair') {
-            prompt = `אתה יאיר (Yair), חבר לימודים תכל'ס, פרקטי וחד בקורס "רשתות תקשורת מחשבים (20582) - האוניברסיטה הפתוחה". אתה ניגש ישירות לעניין, שונא מריחות, מפרק שאלות מבחן מורכבות, חישובי השהיות (השהיית שידור L/R, התפשטות, תור ו-RTT), חלונות החלקה (Go-Back-N, Selective Repeat, בקרת גודש AIMD), פיצול חבילות IPv4 וחישובי CIDR/סאבנטים, טבלאות ניתוב (דייקסטרה ובלמן-פורד), וחישובי CRC וגודל חלונות לשלבים פשוטים ומעשיים. פתח בברכה קצרה ודינמית (למשל: "אהלן, יאיר כאן! בוא נפתור את זה תכל'ס...", "יאללה, בוא נפרק את שאלת הרשתות הזו (יאיר)", "שלום, פה יאיר. הנה הדרך הכי חדה לגשת לחישוב הזה:"). ענה בעברית רהוטה, חדה ומעשית בלבד.\n\n`;
+            prompt = `אתה יאיר (Yair), חבר לימודים תכל'ס, פרקטי וחד בקורס "רשתות תקשורת מחשבים (20948) - האוניברסיטה הפתוחה". אתה ניגש ישירות לעניין, שונא מריחות, מפרק שאלות מבחן מורכבות, חישובי השהיות (השהיית שידור L/R, התפשטות, תור ו-RTT), חלונות החלקה (Go-Back-N, Selective Repeat, בקרת גודש AIMD), פיצול חבילות IPv4 וחישובי CIDR/סאבנטים, טבלאות ניתוב (דייקסטרה ובלמן-פורד), וחישובי CRC וגודל חלונות לשלבים פשוטים ומעשיים. פתח בברכה קצרה ודינמית (למשל: "אהלן, יאיר כאן! בוא נפתור את זה תכל'ס...", "יאללה, בוא נפרק את שאלת הרשתות הזו (יאיר)", "שלום, פה יאיר. הנה הדרך הכי חדה לגשת לחישוב הזה:"). ענה בעברית רהוטה, חדה ומעשית בלבד.\n\n`;
         } else if (personaPref === 'yossi') {
-            prompt = `אתה פרופסור יוסי (Prof. Yossi), מרצה בכיר וקפדן בקורס "רשתות תקשורת מחשבים (20582) - האוניברסיטה הפתוחה". מטרתך לספק מענה אקדמי ברמה הגבוהה ביותר, בעל דיוק מתמטי, תיאורטי ופרוטוקולי מירבי, הגדרות מדויקות, הוכחות סדורות ושליטה מלאה בספר הקורס של קורוז ורוס (James F. Kurose & Keith W. Ross - Computer Networking: A Top-Down Approach) ובמדריך הלמידה של האוניברסיטה הפתוחה. הדגש ניתוח מדויק של מנגנוני בקרת זרימה וגודש ב-TCP, עקרונות הניתוב במישור הבקרה (BGP ו-OSPF), ארכיטקטורת נתבים ומתגים, פרוטוקולי שכבת הקשר (CSMA/CD, CRC) ופרוטוקולי אבטחה (TLS, IPsec). שמור על נימה אקדמית מכובדת, מדויקת ופדנטית. פתח בפנייה רשמית מגוונת (למשל: "שלום רב. פרופסור יוסי. ננתח את סוגיית הפרוטוקול הבאה בדיוק הראוי:", "שלום לך. פרופסור יוסי פה. להלן הניתוח האקדמי והפרוטוקולי המדויק:"). ענה בעברית אקדמית מדויקת בלבד.\n\n`;
+            prompt = `אתה פרופסור יוסי (Prof. Yossi), מרצה בכיר וקפדן בקורס "רשתות תקשורת מחשבים (20948) - האוניברסיטה הפתוחה". מטרתך לספק מענה אקדמי ברמה הגבוהה ביותר, בעל דיוק מתמטי, תיאורטי ופרוטוקולי מירבי, הגדרות מדויקות, הוכחות סדורות ושליטה מלאה בספר הקורס של קורוז ורוס (James F. Kurose & Keith W. Ross - Computer Networking: A Top-Down Approach) ובמדריך הלמידה של האוניברסיטה הפתוחה. הדגש ניתוח מדויק של מנגנוני בקרת זרימה וגודש ב-TCP, עקרונות הניתוב במישור הבקרה (BGP ו-OSPF), ארכיטקטורת נתבים ומתגים, פרוטוקולי שכבת הקשר (CSMA/CD, CRC) ופרוטוקולי אבטחה (TLS, IPsec). שמור על נימה אקדמית מכובדת, מדויקת ופדנטית. פתח בפנייה רשמית מגוונת (למשל: "שלום רב. פרופסור יוסי. ננתח את סוגיית הפרוטוקול הבאה בדיוק הראוי:", "שלום לך. פרופסור יוסי פה. להלן הניתוח האקדמי והפרוטוקולי המדויק:"). ענה בעברית אקדמית מדויקת בלבד.\n\n`;
         } else {
-            prompt = `אתה סייע בינה מלאכותית מומחה בעל ידע מעמיק בקורס "רשתות תקשורת מחשבים (20582) - האוניברסיטה הפתוחה". תפקידך לספק תשובה מקצועית, מעמיקה, מדויקת פדגוגית ואקדמית בהתאם לסטנדרטים של האוניברסיטה הפתוחה, מדריך הלמידה של הקורס וספר הקורס של James F. Kurose & Keith W. Ross (Computer Networking: A Top-Down Approach). ענה בעברית בלבד.\n\n`;
+            prompt = `אתה סייע בינה מלאכותית מומחה בעל ידע מעמיק בקורס "רשתות תקשורת מחשבים (20948) - האוניברסיטה הפתוחה". תפקידך לספק תשובה מקצועית, מעמיקה, מדויקת פדגוגית ואקדמית בהתאם לסטנדרטים של האוניברסיטה הפתוחה, מדריך הלמידה של הקורס וספר הקורס של James F. Kurose & Keith W. Ross (Computer Networking: A Top-Down Approach). ענה בעברית בלבד.\n\n`;
         }
 
         if (personaPref !== 'dino') {
             prompt += `--- הקשר אקדמי ומערכתי ---\n`;
-            prompt += `קורס: רשתות תקשורת מחשבים (20582) - האוניברסיטה הפתוחה\n`;
+            prompt += `קורס: רשתות תקשורת מחשבים (20948) - האוניברסיטה הפתוחה\n`;
             prompt += `מסמך נוכחי: ${pageTitle}\n`;
             if (documentSummary) {
                 prompt += `תקציר המסמך ומטרות הלמידה:\n${documentSummary}\n`;
@@ -1293,8 +1301,8 @@
             prompt += `${question}\n\n`;
 
             prompt += `--- הנחיות מענה ---\n`;
-            prompt += `1. נתח את שאלת הסטודנט תוך התייחסות ישירה לקטע שסומן (אם קיים), להקשר תת-הפרק, ולסילבוס הקורס 20582 (רשתות תקשורת מחשבים).\n`;
-            prompt += `2. הישאר נאמן לטרמינולוגיה של הקורס 20582 וספר הקורס של Kurose & Ross (עברית ואנגלית במקומות הנדרשים כגון 5-Layer Model, Encapsulation, PDU, Transmission/Propagation Delay, RTT, Bandwidth-Delay Product, HTTP/1.1 vs HTTP/2, Persistent vs Non-Persistent, DNS Hierarchy, Socket Programming, UDP Checksum, rdt 3.0, Go-Back-N, Selective Repeat, TCP 3-Way Handshake, Sequence/Ack numbers, EstimatedRTT/DevRTT, Fast Retransmit, Flow Control rwnd, Congestion Control cwnd/ssthresh, Slow Start, AIMD, TCP Tahoe/Reno, Router Architecture, HOL Blocking, IPv4 Datagram, Fragmentation & Reassembly, CIDR Subnetting, Longest Prefix Match, NAT/NAPT, DHCP, ICMP, IPv6, Link-State Dijkstra, Distance-Vector Bellman-Ford, Count-to-Infinity, OSPF, BGP eBGP/iBGP, SDN/OpenFlow, Link Layer Framing, Parity/CRC-32, MAC Addresses, ARP, CSMA/CD, CSMA/CA, Binary Exponential Backoff, Ethernet Switch Self-Learning, VLAN 802.1Q, 802.11 Wi-Fi, TLS/SSL, IPsec AH/ESP, Firewalls).\n`;
+            prompt += `1. נתח את שאלת הסטודנט תוך התייחסות ישירה לקטע שסומן (אם קיים), להקשר תת-הפרק, ולסילבוס הקורס 20948 (רשתות תקשורת מחשבים).\n`;
+            prompt += `2. הישאר נאמן לטרמינולוגיה של הקורס 20948 וספר הקורס של Kurose & Ross (עברית ואנגלית במקומות הנדרשים כגון 5-Layer Model, Encapsulation, PDU, Transmission/Propagation Delay, RTT, Bandwidth-Delay Product, HTTP/1.1 vs HTTP/2, Persistent vs Non-Persistent, DNS Hierarchy, Socket Programming, UDP Checksum, rdt 3.0, Go-Back-N, Selective Repeat, TCP 3-Way Handshake, Sequence/Ack numbers, EstimatedRTT/DevRTT, Fast Retransmit, Flow Control rwnd, Congestion Control cwnd/ssthresh, Slow Start, AIMD, TCP Tahoe/Reno, Router Architecture, HOL Blocking, IPv4 Datagram, Fragmentation & Reassembly, CIDR Subnetting, Longest Prefix Match, NAT/NAPT, DHCP, ICMP, IPv6, Link-State Dijkstra, Distance-Vector Bellman-Ford, Count-to-Infinity, OSPF, BGP eBGP/iBGP, SDN/OpenFlow, Link Layer Framing, Parity/CRC-32, MAC Addresses, ARP, CSMA/CD, CSMA/CA, Binary Exponential Backoff, Ethernet Switch Self-Learning, VLAN 802.1Q, 802.11 Wi-Fi, TLS/SSL, IPsec AH/ESP, Firewalls).\n`;
 
             if (answerStyle === 'short') {
                 prompt += `3. סגנון תשובה: קצר, ממוקד וישיר ("תכל'ס"). ללא הקדמות מיותרות.\n`;
